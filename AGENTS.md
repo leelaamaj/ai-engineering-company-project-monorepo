@@ -21,4 +21,4 @@ Read the relevant context files under `memory-bank/contexts/`, the [build plan](
 
 Obtain explicit developer confirmation before replacing or editing the official `BRIEFING.md` or changing production infrastructure, deployment configuration, or access policies. This includes production definitions under `infra/`, access and publishing settings in `.devcontainer/` or CI workflows, and repository or environment permission settings. If a task depends on a change outside the agreed scope, raise the specific decision before editing.
 
-For milestone delivery, target `main` in this fork and summarize the checks in the pull request.
+For milestone delivery, use `leelaamaj/ai-engineering-company-project-monorepo`. Start each feature branch from the current `main` and submit it for 4Geeks review. After the submission is approved, open a pull request into `main`, summarize the checks, and merge the approved work through GitHub.

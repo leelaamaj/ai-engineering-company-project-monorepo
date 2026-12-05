@@ -1,25 +1,30 @@
 """Exercise public endpoints with independent clients and real multipart bodies."""
 
 import io
+import tempfile
 from pathlib import Path
 import unittest
 
 from fastapi.testclient import TestClient
 
 from packages.incident_analysis import analyze, write_csv
-from services.api.main import app
+from services.api.main import create_app
 
 FIXTURE = Path(__file__).resolve().parents[1] / "scripts" / "incidents-trackflow.csv"
 
 
 class ApiTests(unittest.TestCase):
+    def setUp(self):
+        temporary = self.enterContext(tempfile.TemporaryDirectory())
+        self.app = create_app(Path(temporary) / "suppliers.json")
+
     def test_upload_and_export_match_shared_analysis(self):
         contents = FIXTURE.read_bytes()
         summary = analyze(io.StringIO(contents.decode()))
         output = io.StringIO()
         write_csv(output, summary)
 
-        with TestClient(app) as client, TestClient(app) as other:
+        with TestClient(self.app) as client, TestClient(self.app) as other:
             export = "/api/incidents/results/export"
             self.assertEqual(client.get(export).status_code, 404)
             analysis = client.post("/api/incidents/analyze", files={"file": ("sample.csv", contents)})
@@ -41,11 +46,16 @@ class ApiTests(unittest.TestCase):
                 self.assertEqual(client.get(export).text, output.getvalue())
 
     def test_home_serves_backoffice_from_same_origin(self):
-        with TestClient(app) as client:
+        with TestClient(self.app) as client:
             response = client.get("/")
             self.assertEqual(response.status_code, 200)
             self.assertEqual(response.url.path, "/backoffice/")
             self.assertIn('aria-label="Backoffice menu"', response.text)
+            self.assertIn('href="./incidents/"', response.text)
+            self.assertIn('href="./suppliers/"', response.text)
+            self.assertIn('Analyze CSV', client.get('/backoffice/incidents/').text)
+            self.assertIn('Supplier Directory', client.get('/backoffice/suppliers/').text)
+            self.assertEqual(len(client.get('/suppliers').json()), 15)
 
 
 if __name__ == "__main__":
