@@ -6,6 +6,8 @@ Read [BRIEFING.md](BRIEFING.md), [projectbrief.md](memory-bank/projectbrief.md),
 
 Apply the [TrackFlow boundaries rule](.agents/rules/trackflow-boundaries.md) throughout the session. Use the [inventory fixture review skill](.agents/skills/review-inventory-fixtures/SKILL.md) when reviewing changes to synthetic inventory fixtures.
 
+Read the relevant context files under `memory-bank/contexts/`, the [build plan](memory-bank/plans/build-plan.md), and [decisions](memory-bank/decisions.md). Preserve the existing TrackFlow choice and website. Coordinate concurrent work on shared files, use synthetic coursework data, and keep secrets out of Git. Treat the company briefing as requirements until implementation is verified.
+
 ## Before every commit
 
 1. Complete the session reads above and identify any rules that apply to the task.
