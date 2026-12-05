@@ -4,3 +4,8 @@ uis/website/playwright-report/
 .DS_Store
 uis/operations-demo/dist/
 .playwright-cli/
+
+__pycache__/
+.venv/
+results.csv
+scripts/incidents-trackflow-official.csv
