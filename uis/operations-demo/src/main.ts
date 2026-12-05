@@ -153,7 +153,8 @@ element<HTMLFormElement>("inventory-form").addEventListener(
   },
 );
 element("inventory-form").addEventListener("reset", (): void => {
-  queueMicrotask(renderInventory);
+  // The reset event fires before the browser restores the form defaults.
+  setTimeout(renderInventory, 0);
 });
 element("linear-form").addEventListener(
   "submit",
