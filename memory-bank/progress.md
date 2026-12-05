@@ -1,5 +1,19 @@
-# Progress
+# TrackFlow progress
 
-2026-11-03: all four complete English company profiles reviewed. Preserved prior TrackFlow selection; existing reasoning, two departments, specific automation challenge and My AI Agent Idea meet the rubric. Added exact current official English BRIEFING.md and shared context/plan/decisions. Existing website preserved. Successfully cloned branch in the existing Codespace; Python byte comparison and choice-section assertions passed. See docs/company-checkout-evidence.md. No agent implementation is required by this milestone.
+## Current state
 
-Pending: student review and final personal declaration/submission in 4Geeks. The course is already in progress; pre-course deadline compliance cannot be claimed retroactively.
+- TrackFlow and the warehouse inventory focus are recorded in [company-choice.md](../company-choice.md). The bilingual [public website](../uis/website/README.md) and [shared TypeScript types](../packages/shared/types/index.ts) are on the fork's main branch.
+- The AI-driven engineering milestone added the [official briefing](../BRIEFING.md), business and technical memory, the [delivery workflow](../AGENTS.md), an [always-active development rule](../.agents/rules/trackflow-boundaries.md), and a [review skill](../.agents/skills/review-inventory-fixtures/SKILL.md) for synthetic inventory fixtures.
+- Verified the briefing against the official Git blob, resolved all 32 relative links, and passed the skill frontmatter validator. Exercised the fixture review procedure with a passing two-site sample and failing samples covering invalid rows, missing warehouse coverage, and a missing mapping. The pull request records the rubric evidence.
+
+## Company-choice milestone
+
+The company-choice submission was approved and merged in PR #3. The company profiles, TrackFlow selection, automation challenge, and agent idea are recorded in [company-choice.md](../company-choice.md). The [checkout evidence](../docs/company-checkout-evidence.md) and [milestone verification](../docs/company-milestone-verification.md) preserve the original checks.
+
+## Next steps
+
+1. Merge the approved AI-driven engineering milestone through PR #5.
+2. In an inventory implementation milestone, agree on source mappings for both warehouses and add synthetic cases for source discrepancies and stock thresholds. Use the fixture review skill before relying on that data in tests.
+3. Implement the shared inventory view, manual-review path for ambiguous email orders, and low-stock alerts in their respective product milestones.
+
+Update this file as work lands. Record what was verified and any open decisions that affect the next change.
