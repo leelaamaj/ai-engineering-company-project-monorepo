@@ -1,6 +1,10 @@
 # TrackFlow Backoffice
 
-Start the [incident API](../../services/api/README.md) and open [Incident
-Analysis](http://127.0.0.1:8000/backoffice/). Choose a TrackFlow incident CSV,
-select **Analyze CSV**, then use **Download results CSV** to save the aggregate
-report. The API serves the page and receives the upload on the same origin.
+Start the [Backoffice API](../../services/api/README.md), then open the
+[Backoffice home](http://127.0.0.1:8000/backoffice/). Both tools use the same
+origin as the API.
+
+- **Incident Analysis** lets you upload a synthetic incident CSV, review the
+  report, and download the aggregate results.
+- **Supplier Directory** lets you filter suppliers by country and category,
+  add suppliers, update shipment rates, and change status.
