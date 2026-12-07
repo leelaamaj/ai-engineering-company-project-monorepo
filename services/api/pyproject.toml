@@ -3,8 +3,12 @@ name = "trackflow-supplier-api"
 version = "0.1.0"
 requires-python = ">=3.11"
 dependencies = [
+    "email-validator>=2.4.0",
     "fastapi>=0.115,<1",
+    "libpass[bcrypt]==1.9.3",
     "pydantic>=2.10,<3",
+    "python-dotenv>=1.2.4",
+    "python-jose[cryptography]>=3.5.0",
     "python-multipart==0.0.34",
     "tinydb>=4.8,<5",
     "uvicorn>=0.34,<1",
@@ -21,5 +25,5 @@ requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-py-modules = ["main", "models", "database", "seed", "seed_data"]
+py-modules = ["main", "models", "database", "seed", "seed_data", "accounts", "security", "promote_user"]
 packages = ["routes"]
