@@ -37,7 +37,7 @@ The 22 implementation tasks and 14 evaluation tasks below follow the portal orde
 | 31 | Async feedback | Read states render through the resource hook. Forms, pipeline controls, and note actions provide pending and result feedback. |
 | 32 | TypeScript API types | Types cover candidate records, paginated results, notes, mutation bodies, and validation errors. |
 | 33 | Separation of concerns | [Components](src/components), [types](src/types), and [API module](src/lib/api.ts). |
-| 34 | App Router | [Home route](src/app/page.tsx), [dynamic route](src/app/candidates/%5Bid%5D/page.tsx), and Next.js links. |
+| 34 | App Router | [Home route](src/app/%28protected%29/page.tsx), [dynamic route](src/app/%28protected%29/candidates/%5Bid%5D/page.tsx), and Next.js links. |
 | 35 | Scoped state | The list owns registration and search, the profile owns editing and pipeline changes, and notes manage their own requests and form. |
 | 36 | TrackFlow scenario | People & Talent branding, Executive Assistant recruitment in Zaragoza, briefing labels, and notes confined to candidate details. |
 

@@ -12,6 +12,10 @@ uv sync --project services/api --locked
 uv run --project services/api --locked uvicorn services.api.main:app --host 127.0.0.1 --port 8000
 ~~~
 
+For a pip-only install, run `python -m pip install -r services/api/requirements.txt`
+from the monorepo root. That file installs the API project using the dependencies
+in `pyproject.toml`. Use the locked uv setup above to reproduce the exact versions.
+
 Open the [API docs](http://127.0.0.1:8000/docs) or sign in to the
 [Next.js app](../../uis/talent-pipeline-tracker/README.md) to use Backoffice. Use a single API worker. Incident report
 sessions expire after one hour or on restart. Supplier records persist in

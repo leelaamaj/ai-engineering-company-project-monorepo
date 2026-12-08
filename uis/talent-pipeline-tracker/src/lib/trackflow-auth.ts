@@ -1,4 +1,6 @@
-export const sessionKey = "trackflow.accessToken";
+import { clearSession, sessionFetch, sessionKey } from "../../../backoffice/session-client.mjs";
+
+export { sessionKey };
 
 export type ProfileFields = {
   name: string | null;
@@ -21,31 +23,15 @@ export class TrackFlowError extends Error {
   }
 }
 
-function clearSession(token: string | null = localStorage.getItem(sessionKey)) {
-  if (localStorage.getItem(sessionKey) !== token) return;
-  localStorage.removeItem(sessionKey);
-  window.location.replace("/login");
-}
-
 export function logout() {
   clearSession();
 }
 
 async function trackflowRequest<T>(path: string, options: RequestInit = {}, protectedRequest = false): Promise<T> {
-  const headers = new Headers(options.headers);
-  const token = protectedRequest ? localStorage.getItem(sessionKey) : null;
-  if (protectedRequest) {
-    if (!token) {
-      clearSession(token);
-      throw new TrackFlowError("Sign in to continue.", 401);
-    }
-    headers.set("Authorization", `Bearer ${token}`);
-  }
-
-  const response = await fetch(path, { ...options, headers, cache: "no-store", redirect: "error" });
+  const response = await sessionFetch(path, options, protectedRequest);
+  if (!response) throw new TrackFlowError("Sign in to continue.", 401);
   if (response.ok) return response.json() as Promise<T>;
 
-  if (protectedRequest && response.status === 401) clearSession(token);
   const body = await response.json().catch(() => ({}));
   const detail: string | ValidationProblem[] | undefined = body.detail;
   const fields = Array.isArray(detail)

@@ -1,4 +1,3 @@
-fastapi==0.165.0
-uvicorn==0.55.0
-python-multipart==0.0.34
-tinydb==4.9.0
+# Install from the monorepo root. Runtime dependencies come from pyproject.toml.
+# For reproducible installs use: uv sync --project services/api --locked
+./services/api

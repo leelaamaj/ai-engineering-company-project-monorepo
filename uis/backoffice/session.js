@@ -1,26 +1,11 @@
-const sessionKey = "trackflow.accessToken";
+import { clearSession, sessionFetch, sessionKey } from "./session-client.mjs";
+
 const content = document.querySelector("[data-protected]");
 const status = document.querySelector("[data-session-status]");
 
-function goToLogin(token) {
-  if (localStorage.getItem(sessionKey) !== token) return;
-  localStorage.removeItem(sessionKey);
-  window.location.replace("/login");
-}
-
 export async function trackflowFetch(path, options = {}) {
-  const url = new URL(path, window.location.origin);
-  if (url.origin !== window.location.origin) throw new Error("Invalid TrackFlow API origin.");
-
-  const token = localStorage.getItem(sessionKey);
-  if (!token) {
-    goToLogin(token);
-    throw new Error("Sign in to continue.");
-  }
-  const headers = new Headers(options.headers);
-  headers.set("Authorization", `Bearer ${token}`);
-  const response = await fetch(url, { ...options, headers, cache: "no-store", redirect: "error" });
-  if (response.status === 401) goToLogin(token);
+  const response = await sessionFetch(path, options);
+  if (!response) throw new Error("Sign in to continue.");
   return response;
 }
 
@@ -38,7 +23,7 @@ export const sessionReady = trackflowFetch("/auth/me").then((response) => {
   return false;
 });
 
-document.querySelector("[data-logout]").addEventListener("click", () => goToLogin(localStorage.getItem(sessionKey)));
+document.querySelector("[data-logout]").addEventListener("click", () => clearSession());
 window.addEventListener("storage", (event) => {
   if ((event.key === sessionKey || event.key === null) && localStorage.getItem(sessionKey) !== openingToken) {
     content.hidden = true;
