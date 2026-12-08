@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
@@ -10,6 +11,7 @@ from database import SupplierDirectory
 from main import create_app
 from models import SupplierCreate
 from seed_data import SUPPLIERS_SEED
+from security import AuthSettings
 
 
 TEST_SUPPLIER = {
@@ -29,10 +31,24 @@ class SupplierDirectoryTests(unittest.TestCase):
     def setUp(self):
         temp = self.enterContext(tempfile.TemporaryDirectory())
         self.path = Path(temp) / "isolated" / "suppliers.json"
-        self.app = create_app(self.path)
+        self.auth = AuthSettings("supplier-test-key" * 3, 30, Path(temp) / "accounts.json")
+
+    @contextmanager
+    def client(self):
+        app = create_app(self.path, auth_settings=self.auth)
+        with TestClient(app) as client:
+            email = "supplier-review@example.com"
+            password = "test-supplier-password"
+            if not self.auth.account_path.exists():
+                registration = client.post("/users", json={"email": email, "password": password})
+                self.assertEqual(registration.status_code, 201)
+            login = client.post("/auth/login", data={"username": email, "password": password})
+            self.assertEqual(login.status_code, 200)
+            client.headers["Authorization"] = f"Bearer {login.json()['access_token']}"
+            yield client
 
     def test_startup_loads_exact_briefing_data(self):
-        with TestClient(self.app) as client:
+        with self.client() as client:
             response = client.get("/suppliers")
         self.assertEqual(response.status_code, 200)
         suppliers = response.json()
@@ -58,7 +74,7 @@ class SupplierDirectoryTests(unittest.TestCase):
             ({"country": "Spain", "category": "carrier_last_mile"}, 4),
             ({"country": "Spain", "category": "fleet_maintenance"}, 0),
         ]
-        with TestClient(self.app) as client:
+        with self.client() as client:
             for params, count in cases:
                 with self.subTest(params=params):
                     response = client.get("/suppliers", params=params)
@@ -73,7 +89,7 @@ class SupplierDirectoryTests(unittest.TestCase):
             self.assertEqual(client.get("/suppliers?category=invalid").status_code, 422)
 
     def test_create_get_update_and_restart(self):
-        with TestClient(self.app) as client:
+        with self.client() as client:
             result = client.post("/suppliers", json=TEST_SUPPLIER)
             self.assertEqual(result.status_code, 201)
             supplier = result.json()
@@ -95,24 +111,24 @@ class SupplierDirectoryTests(unittest.TestCase):
             self.assertEqual(suspended["status"], "suspended")
             self.assertEqual(suspended["updated_at"], updated_rate["updated_at"])
 
-        with TestClient(create_app(self.path)) as client:
+        with self.client() as client:
             self.assertEqual(client.get(supplier_path).json(), suspended)
             response = client.patch(supplier_path + "/status", json={"status": "active"})
             self.assertEqual(response.status_code, 200)
             self.assertEqual(response.json()["status"], "active")
             self.assertEqual(client.delete(supplier_path).json(), {"id": supplier["id"]})
-        with TestClient(create_app(self.path)) as client:
+        with self.client() as client:
             self.assertEqual(client.get(supplier_path).status_code, 404)
             self.assertEqual(len(client.get("/suppliers").json()), 15)
 
     def test_deleted_seed_stays_deleted_in_disposable_database(self):
         self.enterContext(patch("database.SUPPLIERS_SEED", [TEST_SUPPLIER]))
-        with TestClient(self.app) as client:
+        with self.client() as client:
             supplier_id = client.get("/suppliers").json()[0]["id"]
             self.assertEqual(client.delete(f"/suppliers/{supplier_id}").status_code, 200)
         with SupplierDirectory(self.path) as directory:
             self.assertEqual(directory.seed(), 0)
-        with TestClient(create_app(self.path)) as client:
+        with self.client() as client:
             self.assertEqual(client.get(f"/suppliers/{supplier_id}").status_code, 404)
             self.assertEqual(client.get("/suppliers").json(), [])
 
@@ -124,7 +140,7 @@ class SupplierDirectoryTests(unittest.TestCase):
             {"id": 1}, {"rate_per_shipment": True}, {"rate_per_shipment": 0},
             {"rate_per_shipment": -1}, {"rate_per_shipment": "9.25"},
         ]
-        with TestClient(self.app) as client:
+        with self.client() as client:
             before = self.path.read_bytes()
             for fields in invalid_fields:
                 with self.subTest(fields=fields):
@@ -144,7 +160,7 @@ class SupplierDirectoryTests(unittest.TestCase):
             self.assertEqual(self.path.read_bytes(), before)
 
     def test_missing_supplier_operations_return_404(self):
-        with TestClient(self.app) as client:
+        with self.client() as client:
             self.assertEqual(client.get("/suppliers/999").status_code, 404)
             self.assertEqual(client.patch("/suppliers/999/rate", json={"rate_per_shipment": 1}).status_code, 404)
             self.assertEqual(client.patch("/suppliers/999/status", json={"status": "active"}).status_code, 404)

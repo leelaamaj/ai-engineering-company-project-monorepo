@@ -16,6 +16,16 @@ The company-choice submission was approved and merged in PR #3. The company prof
 
 The original TrackFlow repository is the active coursework repository. Incident Analysis and Supplier Directory share one API and a Backoffice home. The earlier submission links still show the original reviewed revisions. See the [Backoffice setup and checks](../services/api/README.md).
 
+## Authentication API milestone
+
+- The [Backoffice API](../services/api/README.md) issues expiring JWTs and
+  protects all eight existing supplier and incident routes. Independent TinyDB
+  user and profile records share a stable user UUID. The API checks the
+  authenticated owner before returning that user's incident export.
+- The 20 backend tests passed. Swagger verification confirmed registration,
+  login, bearer authorization, a protected supplier list, and the expected
+  `401` and `403` responses. See the [authentication walkthrough](walkthroughs/trackflow-auth-api-WALKTHROUGH.md).
+
 ## Next steps
 
 1. In an inventory implementation milestone, agree on source mappings for both warehouses and add synthetic cases for source discrepancies and stock thresholds. Use the fixture review skill before relying on that data in tests.

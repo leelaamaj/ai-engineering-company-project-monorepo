@@ -4,9 +4,12 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 
 from database import SupplierDirectory
 from models import Category, Country, Supplier, SupplierCreate, SupplierRateUpdate, SupplierStatusUpdate
+from security import get_current_user
 
 
-router = APIRouter(prefix="/suppliers", tags=["Suppliers"])
+router = APIRouter(
+    prefix="/suppliers", tags=["Suppliers"], dependencies=[Depends(get_current_user)]
+)
 
 
 def get_directory(request: Request) -> SupplierDirectory:
