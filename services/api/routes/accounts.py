@@ -3,12 +3,13 @@
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response
 from fastapi.security import OAuth2PasswordRequestForm
 from passlib.hash import bcrypt
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr, SecretStr
 
-from accounts import DuplicateEmail, Identity, Profile, ProfileFields, Registration, Role, User, UserUpdate, UserView
+from accounts import DuplicateEmail, Identity, Password, Profile, ProfileFields, Registration, Role, User, UserUpdate, UserView
+from password_reset import RESET_CONFIRMATION, request_reset, reset_claims, token_digest
 from security import AccountService, CurrentUser, Settings, issue_token, unauthorized
 
 
@@ -112,3 +113,41 @@ def read_my_profile(actor: CurrentUser, accounts: AccountService) -> Profile:
 @profiles.put("/me")
 def update_my_profile(payload: ProfileFields, actor: CurrentUser, accounts: AccountService) -> Profile:
     return require_profile(accounts.update_profile(actor.id, payload))
+
+
+class ForgotPassword(BaseModel):
+    email: EmailStr
+
+
+class ResetPassword(BaseModel):
+    token: SecretStr
+    new_password: Password
+
+
+class ChangePassword(BaseModel):
+    current_password: SecretStr
+    new_password: Password
+
+
+@auth.post("/forgot-password")
+def forgot_password(payload: ForgotPassword, background: BackgroundTasks, accounts: AccountService, settings: Settings):
+    background.add_task(request_reset, payload.email, accounts, settings)
+    return {"message": RESET_CONFIRMATION}
+
+
+@auth.post("/reset-password")
+def reset_password(payload: ResetPassword, accounts: AccountService, settings: Settings):
+    token = payload.token.get_secret_value()
+    claims = reset_claims(token, settings)
+    if claims is None or not accounts.redeem_reset(
+        claims[0], token_digest(token), claims[1], payload.new_password
+    ):
+        raise HTTPException(400, "This reset link is invalid or has expired.")
+    return {"message": "Password reset. Sign in with your new password."}
+
+
+@auth.post("/change-password")
+def change_password(payload: ChangePassword, actor: CurrentUser, accounts: AccountService):
+    if not accounts.change_password(actor, payload.current_password, payload.new_password):
+        raise HTTPException(400, "The current password is incorrect.")
+    return {"message": "Password changed."}

@@ -6,6 +6,15 @@ const config: NextConfig = {
   agentRules: false,
   devIndicators: false,
   skipTrailingSlashRedirect: true,
+  async headers() {
+    return [{
+      source: "/reset-password",
+      headers: [
+        { key: "Referrer-Policy", value: "no-referrer" },
+        { key: "Cache-Control", value: "private, no-store" },
+      ],
+    }];
+  },
   async rewrites() {
     const backofficePages = ["/backoffice", "/backoffice/incidents", "/backoffice/suppliers"];
     const backendPaths = [

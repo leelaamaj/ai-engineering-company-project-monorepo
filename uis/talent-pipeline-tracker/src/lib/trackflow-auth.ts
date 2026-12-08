@@ -81,3 +81,21 @@ export function getIdentity(signal?: AbortSignal) {
 export function saveProfile(profile: ProfileFields) {
   return trackflowRequest<ProfileFields>("/profiles/me", json("PUT", profile), true);
 }
+
+export function requestPasswordReset(email: string) {
+  return trackflowRequest<{ message: string }>("/auth/forgot-password", json("POST", { email }));
+}
+
+export function resetPassword(token: string, newPassword: string) {
+  return trackflowRequest<{ message: string }>("/auth/reset-password", json("POST", {
+    token,
+    new_password: newPassword,
+  }));
+}
+
+export function changePassword(currentPassword: string, newPassword: string) {
+  return trackflowRequest<{ message: string }>("/auth/change-password", json("POST", {
+    current_password: currentPassword,
+    new_password: newPassword,
+  }), true);
+}

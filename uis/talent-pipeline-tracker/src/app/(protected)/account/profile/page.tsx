@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { ProfileInputs, readProfile } from "@/components/account-fields";
 import { getIdentity, saveProfile, type Identity } from "@/lib/trackflow-auth";
@@ -49,6 +50,7 @@ export default function ProfilePage() {
               <button className="button primary">{pending ? "Saving…" : "Save profile"}</button>
             </fieldset>
           </form>
+          <Link href="/account/change-password">Change password</Link>
           {feedback && <p className={feedback.success ? "feedback success" : "feedback error"} role={feedback.success ? "status" : "alert"}>{feedback.text}</p>}
         </>
       )}

@@ -26,6 +26,9 @@ class AuthSettings:
     secret: str
     expiry_minutes: int
     account_path: Path
+    resend_api_key: str | None = None
+    resend_from_email: str = "TrackFlow <onboarding@resend.dev>"
+    web_origin: str = "http://127.0.0.1:3000"
 
     @classmethod
     def load(cls):
@@ -39,7 +42,20 @@ class AuthSettings:
         if expiry <= 0:
             raise RuntimeError("ACCESS_TOKEN_EXPIRE_MINUTES must be positive.")
         path = os.environ.get("AUTH_DB_PATH", config.get("AUTH_DB_PATH")) or DEFAULT_ACCOUNT_DB
-        return cls(secret, expiry, Path(path).expanduser().resolve())
+        return cls(
+            secret,
+            expiry,
+            Path(path).expanduser().resolve(),
+            resend_api_key=os.environ.get("RESEND_API_KEY", config.get("RESEND_API_KEY")),
+            resend_from_email=(
+                os.environ.get("RESEND_FROM_EMAIL", config.get("RESEND_FROM_EMAIL"))
+                or "TrackFlow <onboarding@resend.dev>"
+            ),
+            web_origin=(
+                os.environ.get("TRACKFLOW_WEB_ORIGIN", config.get("TRACKFLOW_WEB_ORIGIN"))
+                or "http://127.0.0.1:3000"
+            ).rstrip("/"),
+        )
 
 
 def unauthorized() -> HTTPException:

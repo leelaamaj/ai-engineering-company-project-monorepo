@@ -37,3 +37,8 @@ Update this file as work lands. Record what was verified and any open decisions 
 
 - The Next.js app provides sign-in, registration, and profile editing. The Talent Pipeline and existing Backoffice share one validated browser session. The public website runs independently.
 - Local browser checks verified registration, sign-in, profile persistence, supplier loading, incident CSV upload and export, logout, and session clearing on HTTP 401. The public website passed all 20 browser tests. Course submission awaits the API prerequisite.
+
+## Password recovery and change
+
+- The API and frontend implement recovery email requests, single-use links, and signed-in password changes. The 18 API tests and eight incident tests passed. They cover expiry, concurrent redemption, rollback, wrong current passwords, and the password sign-in transition. The Next.js lint, type check, tests, and production build passed.
+- The mobile browser test exercised recovery and change with a simulated Resend transport. The live test then verified Resend delivery to an inbox, opened the delivered link through the local frontend, rejected the old password, accepted the new password, and confirmed that a second redemption returned HTTP 400. The 4Geeks checklist saved all 24 password recovery items.

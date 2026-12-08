@@ -12,8 +12,8 @@ uv sync --project services/api --locked
 uv run --project services/api --locked uvicorn services.api.main:app --host 127.0.0.1 --port 8000
 ~~~
 
-Open [Backoffice](http://127.0.0.1:8000/backoffice/) or
-[API docs](http://127.0.0.1:8000/docs). Use a single API worker. Incident report
+Open the [API docs](http://127.0.0.1:8000/docs) or sign in to the
+[Next.js app](../../uis/talent-pipeline-tracker/README.md) to use Backoffice. Use a single API worker. Incident report
 sessions expire after one hour or on restart. Supplier records persist in
 services/api/.data/suppliers.json by default. Set SUPPLIER_DB_PATH to use
 another file. The API seeds the initial 15 briefing records on first startup
@@ -68,9 +68,28 @@ uv run --project services/api --locked python -m promote_user review@example.com
 `JWT_SECRET_KEY` and `ACCESS_TOKEN_EXPIRE_MINUTES` are read from
 `services/api/.env` or the process environment, which takes precedence.
 The secret must contain at least 32 bytes. Keep the generated secret and TinyDB
-files local. The static Backoffice pages remain available for navigation. Their
-existing data requests require bearer tokens once the frontend authentication
-milestone connects to the API.
+files local. The Backoffice pages use the Next.js browser origin and attach
+the signed-in session's bearer token to TrackFlow API requests.
+
+## Password recovery and change
+
+| Method and path | Request |
+| --- | --- |
+| `POST /auth/forgot-password` | `{ email }`. Returns the same confirmation for every valid email and delivers a link to an active registered account. |
+| `POST /auth/reset-password` | `{ token, new_password }`. Returns `400` when the reset link is invalid, expired, or already used. |
+| `POST /auth/change-password` | `{ current_password, new_password }` with a bearer token. An incorrect current password returns `400`. |
+
+Configure the ignored `services/api/.env` or the API process environment.
+
+- `RESEND_API_KEY` is the Resend sending key.
+- `RESEND_FROM_EMAIL` is the Resend sender, such as `TrackFlow <onboarding@resend.dev>` in development. Use a recipient your sender can reach.
+- `TRACKFLOW_WEB_ORIGIN` is the trusted HTTPS frontend origin, or a loopback HTTP origin for development. The default is `http://127.0.0.1:3000`. Start the browser against the same origin.
+
+Register an isolated test account using the reachable inbox. Request the email
+from `/forgot-password`, then open the delivered link to set a new password.
+Confirm the old password fails, the new one works, and the link cannot be
+redeemed again. Links expire after 30 minutes. A new request supersedes the
+previous link. The automated API tests substitute a simulated Resend transport.
 
 ## Incident Analysis
 

@@ -30,3 +30,8 @@ The [rubric verification](verification.md) maps the 36 course items to the imple
 ## Session and protected views
 
 The candidate list and detail, profile, Backoffice, Incident Analysis, and Supplier Directory require a verified TrackFlow session. Open the Backoffice through this app at `/backoffice/` so its pages share the signed-in browser origin. The TrackFlow JWT is stored in browser local storage and sent only to the same-origin TrackFlow API. The separate 4Geeks tracker client retains its existing request contract. Logout or a TrackFlow API `401` clears the session. The public website runs independently.
+
+Use the recovery link on the sign-in page to request an email and set a new
+password. Signed-in users can change their password from the profile page.
+The [API setup](../../services/api/README.md#password-recovery-and-change) lists
+the Resend settings and isolated inbox test.

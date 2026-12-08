@@ -25,5 +25,5 @@ requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-py-modules = ["main", "models", "database", "seed", "seed_data", "accounts", "security", "promote_user"]
+py-modules = ["main", "models", "database", "seed", "seed_data", "accounts", "security", "password_reset", "promote_user"]
 packages = ["routes"]

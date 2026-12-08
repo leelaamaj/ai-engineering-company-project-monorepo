@@ -10,3 +10,5 @@ uses bearer tokens for identity. The existing incident cookie only selects a
 report within that authenticated user's browser session.
 
 The Next.js app proxies the TrackFlow API and Backoffice to the browser origin. Its TrackFlow session stays separate from requests to the external 4Geeks tracker service.
+
+Password recovery derives a separate signing key from the existing JWT secret, expires links after 30 minutes, and stores a single pending reset digest per account. TinyDB consumes the digest and updates the password hash in one transaction. Resend settings are loaded from the ignored API environment.

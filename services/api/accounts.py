@@ -136,6 +136,7 @@ class Accounts:
         self.db = TinyDB(path, storage=AccountStorage)
         self.users = self.db.table("users", cache_size=0)
         self.profiles = self.db.table("profiles", cache_size=0)
+        self.password_resets = self.db.table("password_resets", cache_size=0)
         self.lock = Lock()
 
     def create(self, registration: Registration) -> User:
@@ -192,7 +193,10 @@ class Accounts:
             if "email" in fields and self.users.contains((Query().email == fields["email"]) & ~target):
                 raise DuplicateEmail
             if fields:
-                self.users.update(fields, target)
+                with self.db.storage.transaction():
+                    self.users.update(fields, target)
+                    if "email" in fields or "hashed_password" in fields:
+                        self.password_resets.remove(Query().user_id == str(user_id))
             return User.model_validate(self.users.get(target))
 
     def delete(self, user_id: UUID) -> bool:
@@ -201,8 +205,65 @@ class Accounts:
             if not self.users.contains(target):
                 return False
             with self.db.storage.transaction():
+                self.password_resets.remove(Query().user_id == str(user_id))
                 self.profiles.remove(Query().user_id == str(user_id))
                 self.users.remove(target)
+            return True
+
+    def save_reset_request(self, user: User, digest: str) -> bool:
+        user_id = str(user.id)
+        with self.lock:
+            current = self.users.get(Query().id == user_id)
+            if (
+                not current
+                or not current["is_active"]
+                or current["email"] != user.email
+                or current["hashed_password"] != user.hashed_password.get_secret_value()
+            ):
+                return False
+            self.password_resets.upsert({"user_id": user_id, "digest": digest}, Query().user_id == user_id)
+            return True
+
+    def redeem_reset(self, user_id: UUID, digest: str, expires_at: int, new_password: SecretStr) -> bool:
+        target = Query().id == str(user_id)
+        reset = Query().user_id == str(user_id)
+        with self.lock:
+            user = self.users.get(target)
+            if (
+                not user
+                or not user["is_active"]
+                or expires_at <= int(datetime.now(UTC).timestamp())
+                or not self.password_resets.contains(reset & (Query().digest == digest))
+            ):
+                return False
+
+            replacement = bcrypt.hash(new_password.get_secret_value())
+            with self.db.storage.transaction():
+                self.users.update({"hashed_password": replacement}, target)
+                self.password_resets.remove(reset)
+            return True
+
+    def change_password(self, user: User, current_password: SecretStr, new_password: SecretStr) -> bool:
+        try:
+            current = check_password(current_password).get_secret_value()
+        except ValueError:
+            return False
+        previous_hash = user.hashed_password.get_secret_value()
+        if not bcrypt.verify(current, previous_hash):
+            return False
+
+        replacement = bcrypt.hash(new_password.get_secret_value())
+        target = (
+            (Query().id == str(user.id))
+            & (Query().hashed_password == previous_hash)
+            & Query().is_active.one_of([True])
+        )
+        with self.lock:
+            if not self.users.contains(target):
+                return False
+            with self.db.storage.transaction():
+                self.users.update({"hashed_password": replacement}, target)
+                self.password_resets.remove(Query().user_id == str(user.id))
             return True
 
     def profile(self, user_id: UUID) -> Profile | None:

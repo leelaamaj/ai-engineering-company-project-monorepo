@@ -5,7 +5,10 @@ import { useState, type FormEvent } from "react";
 import { AccountField, ProfileInputs, readProfile } from "@/components/account-fields";
 import { register, signIn, TrackFlowError, type FieldErrors } from "@/lib/trackflow-auth";
 
-export function AccessForm({ create = false }: { create?: boolean }) {
+export function AccessForm({ create = false, passwordReset = false }: {
+  create?: boolean;
+  passwordReset?: boolean;
+}) {
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
   const [fields, setFields] = useState<FieldErrors>({});
@@ -47,6 +50,7 @@ export function AccessForm({ create = false }: { create?: boolean }) {
   return (
     <section className="auth-card panel form-panel">
       <h1>{create ? "Create your account" : "Sign in"}</h1>
+      {passwordReset && <p className="feedback success small-message" role="status">Password reset. Sign in with your new password.</p>}
       <form className="auth-form" method="post" onSubmit={submit}>
         {message && <p role="alert" className="feedback error">{message}</p>}
         <fieldset disabled={pending}>
@@ -57,6 +61,7 @@ export function AccessForm({ create = false }: { create?: boolean }) {
         </fieldset>
       </form>
       <p className="small-message"><Link href={create ? "/login" : "/register"}>{create ? "Sign in" : "Create an account"}</Link></p>
+      {!create && <p className="small-message"><Link href="/forgot-password">Forgot your password?</Link></p>}
     </section>
   );
 }
