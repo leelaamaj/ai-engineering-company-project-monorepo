@@ -1,8 +1,9 @@
 # TrackFlow Backoffice
 
-Start the [Backoffice API](../../services/api/README.md), then open the
-[Backoffice home](http://127.0.0.1:8000/backoffice/). Both tools use the same
-origin as the API.
+Start the [Backoffice API](../../services/api/README.md) and the [Next.js app](../talent-pipeline-tracker/README.md). Sign in at
+[127.0.0.1:3000/login](http://127.0.0.1:3000/login) and open the
+[Backoffice home](http://127.0.0.1:3000/backoffice/). Both tools use the
+same browser origin as the login page through the Next.js proxy.
 
 - **Incident Analysis** lets you upload a synthetic incident CSV, review the
   report, and download the aggregate results.

@@ -6,16 +6,20 @@
   <title>Incident Analysis | TrackFlow</title>
   <link rel="icon" href="data:,">
 
-  <link rel="stylesheet" href="./style.css">
-  <script src="./app.js" defer></script>
+  <link rel="stylesheet" href="/backoffice/incidents/style.css">
+  <script type="module" src="/backoffice/incidents/app.js" defer></script>
 </head>
 <body>
+  <p class="shell" role="status" data-session-status>Checking your session…</p>
+  <div data-protected hidden>
   <a class="skip-link" href="#main">Skip to analysis</a>
   <header class="topbar">
     <div class="brand"><span class="brand-mark" aria-hidden="true">TF</span> TrackFlow</div>
     <nav aria-label="Backoffice menu">
-      <a href="../">Backoffice</a>
-      <a href="./" aria-current="page">Incident Analysis</a>
+      <a href="/backoffice/">Backoffice</a>
+      <a href="/backoffice/incidents/" aria-current="page">Incident Analysis</a>
+      <a href="/account/profile">Profile</a>
+      <button type="button" class="button" data-logout>Log out</button>
     </nav>
   </header>
 
@@ -71,5 +75,6 @@
       </div>
     </section>
   </main>
+  </div>
 </body>
 </html>

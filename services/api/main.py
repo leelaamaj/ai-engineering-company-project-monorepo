@@ -1,3 +1,4 @@
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -54,6 +55,11 @@ def create_app(path: Path | None = None, *, auth_settings: AuthSettings | None =
     @app.get("/", include_in_schema=False)
     def home():
         return RedirectResponse("/backoffice/")
+
+    @app.get("/login", include_in_schema=False)
+    def frontend_login():
+        origin = os.environ.get("TRACKFLOW_WEB_ORIGIN", "http://127.0.0.1:3000")
+        return RedirectResponse(f"{origin.rstrip('/')}/login")
 
     app.mount("/backoffice", StaticFiles(directory=BACKOFFICE, html=True), name="backoffice")
     return app

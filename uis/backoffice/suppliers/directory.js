@@ -1,4 +1,4 @@
-"use strict";
+import { sessionReady, trackflowFetch } from "../session.js";
 
 const categoryLabels = {
   carrier_last_mile: "Last-mile carriers",
@@ -35,7 +35,7 @@ function showMessage(element, message = "") {
 }
 
 async function request(path, { method = "GET", payload, signal } = {}) {
-  const response = await fetch(path, {
+  const response = await trackflowFetch(path, {
     method,
     signal,
     headers: payload ? { "Content-Type": "application/json" } : undefined,
@@ -274,4 +274,4 @@ for (const filter of [countryFilter, categoryFilter]) {
   });
 }
 
-loadSuppliers();
+if (await sessionReady) loadSuppliers();

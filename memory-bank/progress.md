@@ -32,3 +32,8 @@ The original TrackFlow repository is the active coursework repository. Incident 
 2. Implement the shared inventory view, manual-review path for ambiguous email orders, and low-stock alerts in their respective product milestones.
 
 Update this file as work lands. Record what was verified and any open decisions that affect the next change.
+
+## Frontend authentication
+
+- The Next.js app provides sign-in, registration, and profile editing. The Talent Pipeline and existing Backoffice share one validated browser session. The public website runs independently.
+- Local browser checks verified registration, sign-in, profile persistence, supplier loading, incident CSV upload and export, logout, and session clearing on HTTP 401. The public website passed all 20 browser tests. Course submission awaits the API prerequisite.

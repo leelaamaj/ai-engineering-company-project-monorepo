@@ -4,16 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Supplier Directory | TrackFlow Backoffice</title>
-  <link rel="stylesheet" href="../styles.css">
-  <script src="./directory.js" defer></script>
+  <link rel="stylesheet" href="/backoffice/styles.css">
+  <script type="module" src="/backoffice/suppliers/directory.js" defer></script>
 </head>
 <body>
+  <p class="shell" role="status" data-session-status>Checking your session…</p>
+  <div data-protected hidden>
   <header class="topbar">
     <div class="shell topbar-inner">
       <a class="brand" href="/backoffice/">
         <span class="brand-mark" aria-hidden="true">TF</span> TrackFlow <span class="brand-area">Backoffice</span>
       </a>
-      <nav aria-label="Backoffice menu"><a href="./" aria-current="page">Supplier Directory</a></nav>
+      <nav aria-label="Backoffice menu">
+        <a href="/backoffice/suppliers/" aria-current="page">Supplier Directory</a>
+        <a href="/account/profile">Profile</a>
+        <button type="button" class="button" data-logout>Log out</button>
+      </nav>
     </div>
   </header>
   <main class="shell main">
@@ -98,5 +104,6 @@
       </div>
     </form>
   </dialog>
+  </div>
 </body>
 </html>

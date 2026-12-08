@@ -100,3 +100,10 @@ dialog p { margin-top: .65rem; }
   th:last-child, td:last-child { padding-right: .55rem; }
   .status-chip { font-size: inherit; padding: .12rem .2rem; }
 }
+
+.auth-card { max-width: 34rem; margin-inline: auto; }
+.auth-form, .auth-form fieldset { display: grid; gap: 1rem; }
+.auth-form { margin-block: 1rem; }
+.auth-form fieldset { min-width: 0; }
+.auth-form button { justify-self: start; }
+.account-nav { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem 1rem; margin-bottom: 1.5rem; }

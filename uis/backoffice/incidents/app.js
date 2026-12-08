@@ -1,3 +1,5 @@
+import { trackflowFetch } from "../session.js";
+
 const form = document.querySelector("#upload");
 const fileInput = document.querySelector("#file");
 const analyzeButton = document.querySelector("#analyze");
@@ -61,7 +63,7 @@ form.addEventListener("submit", async (event) => {
   statusMessage.textContent = "Uploading and analyzing the CSV…";
   form.setAttribute("aria-busy", "true");
   try {
-    const response = await fetch("/api/incidents/analyze", { method: "POST", body: data });
+    const response = await trackflowFetch("/api/incidents/analyze", { method: "POST", body: data });
     if (!response.ok) {
       throw new Error(await errorDetail(response, "The CSV could not be analyzed."));
     }
@@ -84,7 +86,7 @@ downloadButton.addEventListener("click", async () => {
   downloadButton.disabled = true;
   errorMessage.textContent = "";
   try {
-    const response = await fetch("/api/incidents/results/export");
+    const response = await trackflowFetch("/api/incidents/results/export");
     if (!response.ok) {
       throw new Error(await errorDetail(response, "The results could not be downloaded."));
     }

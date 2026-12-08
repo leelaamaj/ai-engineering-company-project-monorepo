@@ -4,17 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TrackFlow Backoffice</title>
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="/backoffice/styles.css">
 </head>
 <body>
+  <p class="shell" role="status" data-session-status>Checking your session…</p>
+  <div data-protected hidden>
   <header class="topbar">
     <div class="shell topbar-inner">
       <a class="brand" href="/backoffice/" aria-current="page">
         <span class="brand-mark" aria-hidden="true">TF</span> TrackFlow <span class="brand-area">Backoffice</span>
       </a>
       <nav aria-label="Backoffice menu">
-        <a href="./incidents/">Incident Analysis</a>
-        <a href="./suppliers/">Supplier Directory</a>
+        <a href="/backoffice/incidents/">Incident Analysis</a>
+        <a href="/backoffice/suppliers/">Supplier Directory</a>
+        <a href="/account/profile">Profile</a>
+        <button type="button" class="button" data-logout>Log out</button>
       </nav>
     </div>
   </header>
@@ -23,13 +27,15 @@
     <section class="panel home-card" aria-labelledby="incidents-title">
       <h2 id="incidents-title">Incident Analysis</h2>
       <p>Upload a TrackFlow incidents CSV and download the aggregate results.</p>
-      <a class="button primary" href="./incidents/">Open incident analysis</a>
+      <a class="button primary" href="/backoffice/incidents/">Open incident analysis</a>
     </section>
     <section class="panel home-card" aria-labelledby="directory-title">
       <h2 id="directory-title">Supplier Directory</h2>
       <p>Manage suppliers, shipment rates, and supplier status.</p>
-      <a class="button primary" href="./suppliers/">Open directory</a>
+      <a class="button primary" href="/backoffice/suppliers/">Open directory</a>
     </section>
   </main>
+  </div>
+  <script type="module" src="/backoffice/session.js"></script>
 </body>
 </html>
