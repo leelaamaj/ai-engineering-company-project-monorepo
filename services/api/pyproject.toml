@@ -18,7 +18,12 @@ dependencies = [
 seed = "seed:main"
 
 [dependency-groups]
-dev = ["httpx>=0.28,<1", "httpx2==2.17.0"]
+dev = [
+    "httpx>=0.28,<1",
+    "httpx2==2.17.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+]
 
 [build-system]
 requires = ["setuptools>=69"]
@@ -27,3 +32,10 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools]
 py-modules = ["main", "models", "database", "seed", "seed_data", "accounts", "security", "promote_user"]
 packages = ["routes"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "../../tests"]
+pythonpath = [".", "../.."]
+
+[tool.coverage.run]
+source = ["accounts", "security", "routes.accounts", "routes.suppliers", "routes.incidents"]

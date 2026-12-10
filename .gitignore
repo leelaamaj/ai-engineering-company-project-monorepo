@@ -9,3 +9,7 @@ __pycache__/
 .venv/
 results.csv
 scripts/incidents-trackflow-official.csv
+
+.coverage
+.pytest_cache/
+uis/talent-pipeline-tracker/coverage/

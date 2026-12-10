@@ -22,7 +22,8 @@ export function listQuery(params: Pick<URLSearchParams, "get">) {
   const status = params.get("status") ?? "";
   const stage = params.get("stage") ?? "";
   const search = params.get("search")?.trim();
-  const page = Number(params.get("page"));
+  const rawPage = params.get("page") ?? "";
+  const page = /^\d+$/.test(rawPage) ? Number(rawPage) : 0;
 
   if (Object.hasOwn(statuses, status)) query.set("status", status);
   if (Object.hasOwn(stages, stage)) query.set("stage", stage);

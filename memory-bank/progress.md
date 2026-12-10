@@ -26,6 +26,16 @@ The original TrackFlow repository is the active coursework repository. Incident 
   login, bearer authorization, a protected supplier list, and the expected
   `401` and `403` responses. See the [authentication walkthrough](walkthroughs/trackflow-auth-api-WALKTHROUGH.md).
 
+## Building Bullet-Proof Applications milestone
+
+- [TESTING.md](../TESTING.md) documents three tiers of coverage for all nine
+  authentication routes, JWT checks, two Backoffice groups, and three Tracker
+  utilities. The test suite keeps data and signing settings disposable.
+- Both pytest runs passed 64 tests and measured 96.2% authentication statement
+  coverage. Jest passed 12 cases and caught a Tracker query bug that accepted
+  non-decimal pagination input. The fix keeps ordinary decimal pagination.
+- Submit the feature branch for course review before merging it into main.
+
 ## Next steps
 
 1. In an inventory implementation milestone, agree on source mappings for both warehouses and add synthetic cases for source discrepancies and stock thresholds. Use the fixture review skill before relying on that data in tests.
