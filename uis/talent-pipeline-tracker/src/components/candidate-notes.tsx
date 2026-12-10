@@ -3,13 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { useResource } from "@/hooks/use-resource";
-import { tracker } from "@/lib/api";
+import { tracker, trackerMessage } from "@/lib/api";
 import type { Note } from "@/types/tracker";
 import { RequestError } from "./feedback";
 
 function DeleteConfirmation({
-  note, pending, onCancel, onConfirm,
-}: { note: Note; pending: boolean; onCancel: () => void; onConfirm: () => void }) {
+  note, pending, failure, onCancel, onConfirm,
+}: { note: Note; pending: boolean; failure: string; onCancel: () => void; onConfirm: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const element = dialog.current;
@@ -23,10 +23,11 @@ function DeleteConfirmation({
     }}>
       <h2 id="delete-title">Delete this note?</h2>
       <p>{note.content}</p>
+      {failure && <RequestError message={failure} />}
       <div className="actions">
         <button className="button secondary" disabled={pending} onClick={onCancel}>Cancel</button>
         <button className="button danger" disabled={pending} onClick={onConfirm}>
-          {pending ? "Deleting…" : "Delete note"}
+          {pending ? "Deleting…" : failure ? "Try deleting again" : "Delete note"}
         </button>
       </div>
     </dialog>
@@ -57,16 +58,16 @@ export function CandidateNotes({ id }: { id: string }) {
     setPending(true);
     try {
       await action();
-      setMessage(success);
-      refresh();
-      return true;
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : "Could not update notes.");
+      setFailure(trackerMessage(error, "Could not update notes. Try again."));
       return false;
     } finally {
       inFlight.current = false;
       setPending(false);
     }
+    setMessage(success);
+    refresh();
+    return true;
   }
 
   async function add(event: FormEvent<HTMLFormElement>) {
@@ -81,15 +82,14 @@ export function CandidateNotes({ id }: { id: string }) {
   }
 
   async function remove(note: Note) {
-    await mutate(() => tracker.deleteNote(id, note.id), "Note deleted.");
-    setDeleting(undefined);
+    if (await mutate(() => tracker.deleteNote(id, note.id), "Note deleted.")) setDeleting(undefined);
   }
 
   return (
     <section className="panel detail-panel" aria-labelledby="notes-title">
       <h2 id="notes-title">Internal notes</h2>
       {message && <p className="feedback success" role="status">{message}</p>}
-      {failure && <RequestError message={failure} />}
+      {failure && !deleting && <RequestError message={failure} />}
       {state.status === "loading" && <p role="status" className="small-message">Loading notes…</p>}
       {state.status === "error" && <RequestError message={state.error.message} retry={refresh} />}
       {state.status === "success" && (state.data.data.length ? (
@@ -100,7 +100,7 @@ export function CandidateNotes({ id }: { id: string }) {
                 <time dateTime={note.created_at}>{noteTime(note.created_at)}</time>
                 <p>{note.content}</p>
               </div>
-              <button className="button secondary" disabled={pending} onClick={() => setDeleting(note)}>Delete note</button>
+              <button className="button secondary" disabled={pending} onClick={() => { setFailure(""); setDeleting(note); }}>Delete note</button>
             </li>
           ))}
         </ul>
@@ -112,10 +112,11 @@ export function CandidateNotes({ id }: { id: string }) {
             rows={3} required disabled={pending || state.status !== "success"} />
         </div>
         <button className="button primary" disabled={pending || state.status !== "success"}>
-          {pending && !deleting ? "Adding…" : "Add note"}
+          {pending && !deleting ? "Adding…" : failure && !deleting ? "Try adding again" : "Add note"}
         </button>
       </form>
-      {deleting && <DeleteConfirmation note={deleting} pending={pending} onCancel={() => setDeleting(undefined)}
+      {deleting && <DeleteConfirmation note={deleting} pending={pending} failure={failure}
+        onCancel={() => { setFailure(""); setDeleting(undefined); }}
         onConfirm={() => void remove(deleting)} />}
     </section>
   );

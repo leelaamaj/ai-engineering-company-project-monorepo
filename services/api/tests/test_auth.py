@@ -156,9 +156,13 @@ class AuthTests(unittest.TestCase):
     def test_registration_is_atomic_when_profile_write_fails(self):
         self.register("existing@example.com")
         before = self.settings.account_path.read_bytes()
-        with patch.object(self.app.state.accounts.profiles, "insert", side_effect=OSError):
-            with self.assertRaises(OSError):
-                self.client.post("/users", json={"email": "retry@example.com", "password": PASSWORD})
+        failure = OSError("private database location")
+        with patch.object(self.app.state.accounts.profiles, "insert", side_effect=failure):
+            with self.assertLogs("main", level="ERROR") as logs:
+                response = self.client.post("/users", json={"email": "retry@example.com", "password": PASSWORD})
+        self.assertEqual(response.status_code, 500)
+        self.assertEqual(response.json(), {"detail": "The service could not complete the request."})
+        self.assertNotIn(str(failure), " ".join(logs.output))
         self.assertEqual(self.settings.account_path.read_bytes(), before)
         self.register("retry@example.com")
         self.assertEqual(self.client.get(
@@ -168,6 +172,7 @@ class AuthTests(unittest.TestCase):
     def test_registration_rejects_privileged_role_and_invalid_password(self):
         for payload in (
             {"role": "admin", "password": PASSWORD},
+            {"private_field_name": "private_field_value", "password": PASSWORD},
             {"password": "short"},
             {"password": "é" * 37},
             {"password": "safe-length\x00"},
@@ -175,4 +180,6 @@ class AuthTests(unittest.TestCase):
             result = self.client.post("/users", json={"email": "qa@example.com", **payload})
             self.assertEqual(result.status_code, 422)
             self.assertNotIn(payload["password"], result.text)
+            self.assertNotIn("private_field_name", result.text)
+            self.assertNotIn("private_field_value", result.text)
         self.assertFalse(self.settings.account_path.exists())

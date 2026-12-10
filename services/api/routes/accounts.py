@@ -66,9 +66,10 @@ def update_user(user_id: UUID, payload: UserUpdate, actor: CurrentUser, accounts
     if "role" in payload.model_fields_set and actor.role != Role.ADMIN:
         raise HTTPException(403, "Only an administrator may change roles.")
     try:
-        return require_user(accounts.update(user_id, payload))
+        updated = accounts.update(user_id, payload)
     except DuplicateEmail:
         raise HTTPException(409, "Email is already registered.") from None
+    return require_user(updated)
 
 
 @users.delete("/{user_id}", status_code=204)

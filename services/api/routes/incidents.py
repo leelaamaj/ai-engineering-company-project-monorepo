@@ -31,13 +31,15 @@ def prune_sessions(now):
 def analyze_upload(
     request: Request, response: Response, actor: CurrentUser, file: UploadFile = File(...)
 ):
+    if file.size is not None and file.size > MAX_UPLOAD_BYTES:
+        raise HTTPException(413, "The CSV exceeds the 512 MiB upload limit.")
     try:
-        if file.size is not None and file.size > MAX_UPLOAD_BYTES:
-            raise HTTPException(413, "The CSV exceeds the 512 MiB upload limit.")
         with TextIOWrapper(file.file, encoding="utf-8-sig", newline="") as stream:
             summary = analyze(stream)
     except CsvInputError as error:
         raise HTTPException(400, str(error)) from None
+    except OSError:
+        raise HTTPException(400, "The uploaded CSV could not be read. Choose the file again.") from None
 
     now = monotonic()
     with sessions_lock:

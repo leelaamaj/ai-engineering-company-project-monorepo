@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Supplier Directory | TrackFlow Backoffice</title>
   <link rel="stylesheet" href="../styles.css">
-  <script src="./directory.js" defer></script>
+  <script type="module" src="./directory.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -13,7 +13,10 @@
       <a class="brand" href="/backoffice/">
         <span class="brand-mark" aria-hidden="true">TF</span> TrackFlow <span class="brand-area">Backoffice</span>
       </a>
-      <nav aria-label="Backoffice menu"><a href="./" aria-current="page">Supplier Directory</a></nav>
+      <nav aria-label="Backoffice menu">
+        <a href="./" aria-current="page">Supplier Directory</a>
+        <a href="/docs">API documentation</a>
+      </nav>
     </div>
   </header>
   <main class="shell main">
@@ -43,6 +46,7 @@
           </label>
         </div>
       </div>
+      <button id="retry-suppliers" type="button" hidden>Retry loading suppliers</button>
       <p id="directory-error" class="notice error" role="alert" hidden></p>
       <p id="confirmation" class="notice success" role="status" hidden></p>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Supplier results">

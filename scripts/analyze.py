@@ -1,8 +1,10 @@
 """Run from the repository root or invoke this script by absolute path."""
 
 import argparse
+import csv
 import sys
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -62,12 +64,24 @@ def main():
     except EOFError:
         return 0
     if choice == "y":
+        destination = Path("results.csv")
+        temporary = None
         try:
-            with Path("results.csv").open("w", encoding="utf-8", newline="") as stream:
+            with NamedTemporaryFile(
+                mode="w", encoding="utf-8", newline="", dir=destination.parent, delete=False
+            ) as stream:
+                temporary = Path(stream.name)
                 write_csv(stream, summary)
-        except OSError:
+            temporary.replace(destination)
+        except (OSError, csv.Error):
             print("Error: Could not write results.csv.", file=sys.stderr)
             return 1
+        finally:
+            if temporary is not None:
+                try:
+                    temporary.unlink(missing_ok=True)
+                except OSError:
+                    print("Error: Could not remove the temporary CSV export.", file=sys.stderr)
         print("Saved results.csv")
     return 0
 

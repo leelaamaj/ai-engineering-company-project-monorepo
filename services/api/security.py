@@ -33,9 +33,12 @@ class AuthSettings:
         secret = os.environ.get("JWT_SECRET_KEY", config.get("JWT_SECRET_KEY"))
         if not secret or len(secret.encode("utf-8")) < 32:
             raise RuntimeError("Set JWT_SECRET_KEY to at least 32 bytes in services/api/.env or the environment.")
-        expiry = int(os.environ.get(
-            "ACCESS_TOKEN_EXPIRE_MINUTES", config.get("ACCESS_TOKEN_EXPIRE_MINUTES") or "30"
-        ))
+        try:
+            expiry = int(os.environ.get(
+                "ACCESS_TOKEN_EXPIRE_MINUTES", config.get("ACCESS_TOKEN_EXPIRE_MINUTES") or "30"
+            ))
+        except ValueError:
+            raise RuntimeError("ACCESS_TOKEN_EXPIRE_MINUTES must be a positive integer.") from None
         if expiry <= 0:
             raise RuntimeError("ACCESS_TOKEN_EXPIRE_MINUTES must be positive.")
         path = os.environ.get("AUTH_DB_PATH", config.get("AUTH_DB_PATH")) or DEFAULT_ACCOUNT_DB
@@ -76,11 +79,15 @@ def get_current_user(
         claims = jwt.decode(
             token, settings.secret, algorithms=[ALGORITHM], options={"require_exp": True, "require_sub": True}
         )
-        user_id = UUID(claims["sub"])
-        if claims["exp"] <= int(datetime.now(UTC).timestamp()):
-            raise unauthorized()
-    except (JWTError, ValueError, TypeError, AttributeError):
+    except (JWTError, ValueError, TypeError, OverflowError):
         raise unauthorized() from None
+    try:
+        user_id = UUID(claims["sub"])
+        expiry = int(claims["exp"])
+    except (KeyError, ValueError, TypeError, OverflowError, AttributeError):
+        raise unauthorized() from None
+    if expiry <= int(datetime.now(UTC).timestamp()):
+        raise unauthorized()
     user = accounts.get(user_id)
     if user is None or not user.is_active:
         raise unauthorized()

@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { fields, validateCandidate, type FieldErrors } from "@/lib/candidate-form";
 import type { Candidate, CandidateInput } from "@/types/tracker";
+import { trackerMessage } from "@/lib/api";
 import { RequestError } from "./feedback";
 
 interface CandidateFormProps {
@@ -34,15 +35,17 @@ export function CandidateForm({ candidate, save, onSaved, onCancel }: CandidateF
 
     inFlight.current = true;
     setPending(true);
+    let saved: Candidate;
     try {
-      const saved = await save(result.candidate);
-      onSaved(saved);
+      saved = await save(result.candidate);
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : "Could not save the candidate.");
+      setFailure(trackerMessage(error, "Could not save the candidate. Review your entries and submit again."));
+      return;
     } finally {
       inFlight.current = false;
       setPending(false);
     }
+    onSaved(saved);
   }
 
   return (
@@ -69,7 +72,7 @@ export function CandidateForm({ candidate, save, onSaved, onCancel }: CandidateF
       {failure && <RequestError message={failure} />}
       <div className="actions">
         <button className="button primary" disabled={pending}>
-          {pending ? "Saving…" : candidate ? "Save changes" : "Register candidate"}
+          {pending ? "Saving…" : failure ? "Try saving again" : candidate ? "Save changes" : "Register candidate"}
         </button>
         <button type="button" className="button secondary" onClick={onCancel} disabled={pending}>Cancel</button>
       </div>

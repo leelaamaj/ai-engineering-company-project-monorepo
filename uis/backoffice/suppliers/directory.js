@@ -1,4 +1,4 @@
-"use strict";
+import { fetchResponse, readJson, requestMessage } from "../api.js";
 
 const categoryLabels = {
   carrier_last_mile: "Last-mile carriers",
@@ -19,6 +19,7 @@ const rows = document.querySelector("#supplier-rows");
 const count = document.querySelector("#supplier-count");
 const emptyState = document.querySelector("#empty-state");
 const directoryError = document.querySelector("#directory-error");
+const retrySuppliers = document.querySelector("#retry-suppliers");
 const confirmation = document.querySelector("#confirmation");
 const createDialog = document.querySelector("#create-dialog");
 const createForm = document.querySelector("#create-form");
@@ -34,24 +35,24 @@ function showMessage(element, message = "") {
   element.hidden = !message;
 }
 
+function isSupplier(data) {
+  return Number.isSafeInteger(data?.id) && typeof data.name === "string"
+    && (data.currency == null || /^[A-Z]{3}$/.test(data.currency))
+    && (data.categories == null || (Array.isArray(data.categories)
+      && data.categories.every((category) => typeof category === "string")))
+    && (data.status === "active" || data.status === "suspended");
+}
+
 async function request(path, { method = "GET", payload, signal } = {}) {
-  const response = await fetch(path, {
+  const response = await fetchResponse(path, {
     method,
     signal,
     headers: payload ? { "Content-Type": "application/json" } : undefined,
     body: payload ? JSON.stringify(payload) : undefined,
   });
-  const data = await response.json().catch(() => null);
-  if (response.ok && data !== null) return data;
-
-  const detail = data?.detail;
-  const message = Array.isArray(detail)
-    ? detail.map(({ loc, msg }) => {
-        const field = loc.slice(1).join(" ").replaceAll("_", " ");
-        return field ? field + ": " + msg : msg;
-      }).join(" ")
-    : detail;
-  throw new Error(message || "The directory could not complete this request. Try again.");
+  return readJson(response, method === "GET"
+    ? (data) => Array.isArray(data) && data.every(isSupplier)
+    : isSupplier);
 }
 
 function cell(text, tag = "td") {
@@ -74,16 +75,17 @@ function supplierRow(supplier) {
   row.dataset.supplierId = supplier.id;
   const name = cell(supplier.name, "th");
   name.scope = "row";
-  const categoryCell = cell(supplier.categories.map((key) => categoryLabels[key]).join(" · "));
+  const categoryCell = cell((supplier.categories ?? []).map((key) => categoryLabels[key] ?? "Unknown category").join(" · ") || "Unavailable");
   categoryCell.className = "categories";
-  const amount = cell(new Intl.NumberFormat("en-US", {
+  const amount = cell(Number.isFinite(supplier.rate_per_shipment) && supplier.currency ? new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: supplier.currency,
     currencyDisplay: "code",
     maximumFractionDigits: 20,
-  }).format(supplier.rate_per_shipment));
+  }).format(supplier.rate_per_shipment) : "Unavailable");
   amount.className = "amount";
-  amount.title = "Last rate update: " + new Date(supplier.updated_at).toLocaleString();
+  const updatedAt = new Date(supplier.updated_at ?? "");
+  if (Number.isFinite(updatedAt.valueOf())) amount.title = "Last rate update: " + updatedAt.toLocaleString();
 
   const suspended = supplier.status === "suspended";
   const status = cell("");
@@ -100,7 +102,7 @@ function supplierRow(supplier) {
   changeStatus.dataset.action = "status";
   controls.append(edit, changeStatus);
   actions.append(controls);
-  row.append(name, cell(supplier.country), categoryCell, amount, status, actions);
+  row.append(name, cell(supplier.country ?? "Unavailable"), categoryCell, amount, status, actions);
   return row;
 }
 
@@ -113,30 +115,40 @@ async function loadSuppliers() {
   if (categoryFilter.value) params.set("category", categoryFilter.value);
 
   showMessage(directoryError);
+  retrySuppliers.hidden = true;
   emptyState.hidden = true;
+  rows.setAttribute("aria-busy", "true");
   count.textContent = "Loading suppliers…";
+  let suppliers;
   try {
-    const suppliers = await request("/suppliers?" + params, { signal: controller.signal });
-    if (controller.signal.aborted) return;
-
-    const focused = rows.contains(document.activeElement) ? document.activeElement : null;
-    const supplierId = focused?.closest("tr")?.dataset.supplierId;
-    const actionName = focused?.dataset.action;
-    rows.replaceChildren(...suppliers.map(supplierRow));
-    if (supplierId && actionName) {
-      const replacement = rows.querySelector(
-        '[data-supplier-id="' + supplierId + '"] [data-action="' + actionName + '"]'
-      );
-      (replacement || countryFilter).focus();
-    }
-    emptyState.hidden = suppliers.length !== 0;
-    count.textContent = suppliers.length + (suppliers.length === 1 ? " supplier" : " suppliers");
+    suppliers = await request("/suppliers?" + params, { signal: controller.signal });
   } catch (error) {
     if (controller.signal.aborted) return;
     rows.replaceChildren();
     count.textContent = "Suppliers unavailable";
-    showMessage(directoryError, error.message);
+    showMessage(directoryError, requestMessage(error, "Could not load suppliers. Try loading them again."));
+    retrySuppliers.hidden = false;
+    return;
+  } finally {
+    if (pendingList === controller) {
+      pendingList = undefined;
+      rows.removeAttribute("aria-busy");
+    }
   }
+  if (controller.signal.aborted) return;
+
+  const focused = rows.contains(document.activeElement) ? document.activeElement : null;
+  const supplierId = focused?.closest("tr")?.dataset.supplierId;
+  const actionName = focused?.dataset.action;
+  rows.replaceChildren(...suppliers.map(supplierRow));
+  if (supplierId && actionName) {
+    const replacement = rows.querySelector(
+      '[data-supplier-id="' + supplierId + '"] [data-action="' + actionName + '"]'
+    );
+    (replacement ?? countryFilter).focus();
+  }
+  emptyState.hidden = suppliers.length !== 0;
+  count.textContent = suppliers.length + (suppliers.length === 1 ? " supplier" : " suppliers");
 }
 
 async function save(path, method, payload, successMessage) {
@@ -145,7 +157,11 @@ async function save(path, method, payload, successMessage) {
   return updated;
 }
 
-function setFormBusy(form, busy) {
+function setFormBusy(form, busy, label) {
+  const submit = form.querySelector("button[type='submit']");
+  submit.dataset.idleLabel ??= submit.textContent;
+  submit.textContent = busy ? label : submit.dataset.idleLabel;
+  form.setAttribute("aria-busy", String(busy));
   form.querySelectorAll("button").forEach((button) => { button.disabled = busy; });
 }
 
@@ -160,20 +176,25 @@ function openRate(supplier) {
 
 async function updateStatus(supplier, button) {
   const status = supplier.status === "active" ? "suspended" : "active";
+  const idleLabel = button.textContent;
   button.disabled = true;
+  button.setAttribute("aria-busy", "true");
+  button.textContent = "Updating status…";
   showMessage(directoryError);
   showMessage(confirmation);
   try {
     await save("/suppliers/" + supplier.id + "/status", "PATCH", { status },
       (updated) => updated.name + (updated.status === "active" ? " reactivated." : " suspended."));
-    button.disabled = false;
-    button.focus();
-    await loadSuppliers();
   } catch (error) {
-    showMessage(directoryError, error.message);
+    showMessage(directoryError, requestMessage(error, "Could not update the status. Try the supplier action again."));
+    return;
   } finally {
     button.disabled = false;
+    button.removeAttribute("aria-busy");
+    button.textContent = idleLabel;
   }
+  button.focus();
+  await loadSuppliers();
 }
 
 for (const [key, label] of Object.entries(categoryLabels)) {
@@ -226,45 +247,49 @@ document.querySelector("#open-create").addEventListener("click", () => {
 
 createForm.addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (createForm.getAttribute("aria-busy") === "true") return;
   const fields = new FormData(createForm);
   const payload = Object.fromEntries(fields);
   payload.name = payload.name.trim();
   payload.categories = fields.getAll("categories");
   payload.rate_per_shipment = createForm.elements.rate_per_shipment.valueAsNumber;
   for (const optional of ["service_zone", "contact_email", "notes"]) {
-    if (!payload[optional].trim()) delete payload[optional];
+    if (!payload[optional]?.trim()) delete payload[optional];
   }
 
   showMessage(createError);
   showMessage(confirmation);
-  setFormBusy(createForm, true);
+  setFormBusy(createForm, true, "Registering supplier…");
   try {
     await save("/suppliers", "POST", payload, (updated) => updated.name + " registered.");
-    createDialog.close();
-    await loadSuppliers();
   } catch (error) {
-    showMessage(createError, error.message);
+    showMessage(createError, requestMessage(error, "Could not register the supplier. Review the form and submit again."));
+    return;
   } finally {
     setFormBusy(createForm, false);
   }
+  createDialog.close();
+  await loadSuppliers();
 });
 
 rateForm.addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (!editingSupplier || rateForm.getAttribute("aria-busy") === "true") return;
   showMessage(rateError);
   showMessage(confirmation);
-  setFormBusy(rateForm, true);
+  setFormBusy(rateForm, true, "Saving rate…");
   try {
     await save("/suppliers/" + editingSupplier.id + "/rate", "PATCH",
       { rate_per_shipment: rateForm.elements.rate_per_shipment.valueAsNumber },
       (updated) => "Rate updated for " + updated.name + ".");
-    rateDialog.close();
-    await loadSuppliers();
   } catch (error) {
-    showMessage(rateError, error.message);
+    showMessage(rateError, requestMessage(error, "Could not update the rate. Review the rate and submit again."));
+    return;
   } finally {
     setFormBusy(rateForm, false);
   }
+  rateDialog.close();
+  await loadSuppliers();
 });
 
 for (const filter of [countryFilter, categoryFilter]) {
@@ -274,4 +299,5 @@ for (const filter of [countryFilter, categoryFilter]) {
   });
 }
 
+retrySuppliers.addEventListener("click", loadSuppliers);
 loadSuppliers();

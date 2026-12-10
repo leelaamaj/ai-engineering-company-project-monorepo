@@ -26,6 +26,17 @@ The original TrackFlow repository is the active coursework repository. Incident 
   login, bearer authorization, a protected supplier list, and the expected
   `401` and `403` responses. See the [authentication walkthrough](walkthroughs/trackflow-auth-api-WALKTHROUGH.md).
 
+## Error handling milestone
+
+- The [error handling audit](../docs/error-handling-audit.md) records the scope,
+  original findings, and verification. The Tracker and Backoffice use safe
+  failure messages and recovery controls. FastAPI delivers sanitized JSON
+  errors, and the affected Python scripts report input and storage failures on
+  stderr with nonzero exits.
+- The verified baseline includes bearer authentication in the API. The
+  sign-in UI and password-reset branches are separate coursework deliveries.
+- Submit the feature branch for coursework review before merging it into main.
+
 ## Next steps
 
 1. In an inventory implementation milestone, agree on source mappings for both warehouses and add synthetic cases for source discrepancies and stock thresholds. Use the fixture review skill before relying on that data in tests.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { TrackerError } from "@/lib/api";
 
 type Resource<T> =
   | { status: "loading" }
@@ -14,15 +15,16 @@ export function useResource<T>(key: string, load: (key: string, signal: AbortSig
   useEffect(() => {
     const controller = new AbortController();
     async function fetchResource() {
+      let state: Resource<T> = { status: "loading" };
       try {
         const data = await load(key, controller.signal);
-        if (!controller.signal.aborted) {
-          setResult({ key, version, state: { status: "success", data } });
-        }
+        state = { status: "success", data };
       } catch (error) {
+        const failure = error instanceof TrackerError ? error : new Error("The request failed. Try again.");
+        state = { status: "error", error: failure };
+      } finally {
         if (!controller.signal.aborted) {
-          const failure = error instanceof Error ? error : new Error("The request failed.");
-          setResult({ key, version, state: { status: "error", error: failure } });
+          setResult({ key, version, state });
         }
       }
     }

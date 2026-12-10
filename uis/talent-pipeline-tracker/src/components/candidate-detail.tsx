@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { useResource } from "@/hooks/use-resource";
-import { tracker, TrackerError } from "@/lib/api";
+import { tracker, TrackerError, trackerMessage } from "@/lib/api";
 import { safeWebUrl } from "@/lib/candidate-form";
 import { labelFor, listQuery, stages, statuses, withQuery } from "@/lib/pipeline";
 import type { Candidate } from "@/types/tracker";
@@ -26,11 +26,11 @@ function formatDate(value: string) {
 function Profile({ candidate }: { candidate: Candidate }) {
   return (
     <dl className="profile-grid">
-      <div><dt>Full name</dt><dd>{candidate.full_name}</dd></div>
-      <div><dt>Position</dt><dd>{candidate.position}</dd></div>
-      <div><dt>Email</dt><dd>{candidate.email}</dd></div>
-      <div><dt>Phone</dt><dd>{candidate.phone}</dd></div>
-      <div><dt>Years of experience</dt><dd>{candidate.experience_years}</dd></div>
+      <div><dt>Full name</dt><dd>{candidate.full_name ?? "Unavailable"}</dd></div>
+      <div><dt>Position</dt><dd>{candidate.position ?? "Unavailable"}</dd></div>
+      <div><dt>Email</dt><dd>{candidate.email ?? "Unavailable"}</dd></div>
+      <div><dt>Phone</dt><dd>{candidate.phone ?? "Unavailable"}</dd></div>
+      <div><dt>Years of experience</dt><dd>{candidate.experience_years ?? "Unavailable"}</dd></div>
       <div><dt>Application date</dt><dd>{formatDate(candidate.applied_at)}</dd></div>
       <div><dt>LinkedIn</dt><dd><ProfileLink value={candidate.linkedin_url} label="Open LinkedIn profile" /></dd></div>
       <div><dt>CV</dt><dd><ProfileLink value={candidate.cv_url} label="Open CV" /></dd></div>
@@ -44,7 +44,7 @@ function CandidateProfile({
   const [editing, setEditing] = useState(false);
   const [pending, setPending] = useState<"status" | "stage">();
   const [message, setMessage] = useState("");
-  const [failure, setFailure] = useState("");
+  const [failure, setFailure] = useState<{ message: string; field: "status" | "stage"; value: string }>();
   const inFlight = useRef(false);
 
   async function update(field: "status" | "stage", value: string) {
@@ -52,25 +52,27 @@ function CandidateProfile({
     inFlight.current = true;
     setPending(field);
     setMessage("");
-    setFailure("");
+    setFailure(undefined);
+    let saved: Candidate;
     try {
-      const saved = await tracker.patch(candidate.id, { [field]: value });
-      onUpdate(saved);
-      setMessage(field === "status" ? "Status updated." : "Stage updated.");
+      saved = await tracker.patch(candidate.id, { [field]: value });
     } catch (error) {
-      setFailure(error instanceof Error ? error.message : "Could not update the pipeline.");
+      setFailure({ message: trackerMessage(error, "Could not update the pipeline. Try again."), field, value });
+      return;
     } finally {
       inFlight.current = false;
       setPending(undefined);
     }
+    onUpdate(saved);
+    setMessage(field === "status" ? "Status updated." : "Stage updated.");
   }
 
   return (
     <>
       <div className="page-heading">
-        <div><h1>{candidate.full_name}</h1><p className="subtitle">{candidate.position}</p></div>
+        <div><h1>{candidate.full_name ?? "Unavailable"}</h1><p className="subtitle">{candidate.position ?? "Unavailable"}</p></div>
         {!editing && <button className="button secondary" disabled={!!pending} onClick={() => {
-          setFailure("");
+          setFailure(undefined);
           setMessage("");
           setEditing(true);
         }}>Edit candidate</button>}
@@ -98,9 +100,9 @@ function CandidateProfile({
           ] as const).map(({ field, label, options }) => (
             <div className="field" key={field}>
               <label htmlFor={field}>{label}</label>
-              <select id={field} value={candidate[field]} onChange={(event) => void update(field, event.target.value)}>
-                {!Object.hasOwn(options, candidate[field]) && (
-                  <option value={candidate[field]} disabled>{labelFor(options, candidate[field])}</option>
+              <select id={field} value={candidate[field] ?? ""} onChange={(event) => void update(field, event.target.value)}>
+                {!Object.hasOwn(options, candidate[field] ?? "") && (
+                  <option value={candidate[field] ?? ""} disabled>{labelFor(options, candidate[field] ?? "Unavailable")}</option>
                 )}
                 {Object.entries(options).map(([value, text]) => <option key={value} value={value}>{text}</option>)}
               </select>
@@ -108,7 +110,7 @@ function CandidateProfile({
           ))}
         </fieldset>
         {pending && <p role="status" className="small-message">Updating {pending}…</p>}
-        {failure && <RequestError message={failure} />}
+        {failure && <RequestError message={failure.message} retry={() => void update(failure.field, failure.value)} />}
       </section>
     </>
   );
@@ -124,7 +126,7 @@ export function CandidateDetail({ id, listSearch }: { id: string; listSearch: st
       <Link href={back} className="back-link">Back to candidates</Link>
       {state.status === "loading" && <p role="status">Loading candidate…</p>}
       {state.status === "error" && <RequestError
-        message={missing ? "This candidate could not be found." : state.error.message}
+        message={missing ? "This candidate could not be found. Go back to the candidate list." : state.error.message}
         retry={missing ? undefined : refresh} />}
       {state.status === "success" && <CandidateProfile candidate={state.data} onUpdate={update} />}
       {!missing && <CandidateNotes id={id} />}

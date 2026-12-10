@@ -93,7 +93,7 @@ export function CandidateList() {
       )}
       {created && (
         <div className="feedback success" role="status">
-          <span>{created.full_name} was registered.</span>
+          <span>{created.full_name ?? "Candidate"} was registered.</span>
           <Link href={candidateHref(created.id, query)}>Open candidate profile</Link>
         </div>
       )}
@@ -120,10 +120,10 @@ export function CandidateList() {
                   <tbody>
                     {state.data.data.map((candidate) => (
                       <tr key={candidate.id}>
-                        <th scope="row"><Link href={candidateHref(candidate.id, query)}>{candidate.full_name}</Link></th>
-                        <td>{candidate.position}</td>
-                        <td><span className="status-chip" data-status={candidate.status}>{labelFor(statuses, candidate.status)}</span></td>
-                        <td>{labelFor(stages, candidate.stage)}</td>
+                        <th scope="row"><Link href={candidateHref(candidate.id, query)}>{candidate.full_name ?? "Name unavailable"}</Link></th>
+                        <td>{candidate.position ?? "Position unavailable"}</td>
+                        <td><span className="status-chip" data-status={candidate.status}>{labelFor(statuses, candidate.status ?? "Unavailable")}</span></td>
+                        <td>{labelFor(stages, candidate.stage ?? "Unavailable")}</td>
                       </tr>
                     ))}
                   </tbody>
