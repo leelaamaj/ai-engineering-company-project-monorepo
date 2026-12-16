@@ -8,3 +8,5 @@ together. JWT subjects use stable account UUIDs. Supplier access requires an
 active account and the incident export also checks report ownership. The API
 uses bearer tokens for identity. The existing incident cookie only selects a
 report within that authenticated user's browser session.
+
+- Milestone 5 keeps TinyDB authentication and uses SQLModel with PostgreSQL in the dedicated `trackflow_inventory` schema. The API projects stock per SKU and warehouse from entries and exits and acquires a PostgreSQL row lock before a movement can modify that balance.

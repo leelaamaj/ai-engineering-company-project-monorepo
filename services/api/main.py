@@ -7,7 +7,8 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from accounts import Accounts
-from database import SupplierDirectory, database_path
+from database import SupplierDirectory, create_inventory_schema, database_path, inventory_engine
+from routers.inventory import router as inventory_router
 from routes.accounts import auth, profiles, users
 from routes.incidents import router as incident_router
 from routes.suppliers import router as supplier_router
@@ -26,10 +27,19 @@ def create_app(path: Path | None = None, *, auth_settings: AuthSettings | None =
             raise RuntimeError("Accounts and suppliers require separate TinyDB files.")
         app.state.auth_settings = settings
         app.state.accounts = Accounts(settings.account_path)
-        with SupplierDirectory(supplier_path) as directory:
-            directory.seed()
-            app.state.supplier_directory = directory
-            yield
+        engine = inventory_engine()
+        app.state.inventory_engine = engine
+        try:
+            if engine is not None:
+                create_inventory_schema(engine)
+            with SupplierDirectory(supplier_path) as directory:
+                directory.seed()
+                app.state.supplier_directory = directory
+                yield
+        finally:
+            if engine is not None:
+                engine.dispose()
+            app.state.accounts.db.close()
 
     app = FastAPI(
         title="TrackFlow Backoffice API",
@@ -41,6 +51,7 @@ def create_app(path: Path | None = None, *, auth_settings: AuthSettings | None =
     app.include_router(profiles)
     app.include_router(incident_router)
     app.include_router(supplier_router)
+    app.include_router(inventory_router)
 
     @app.exception_handler(RequestValidationError)
     async def invalid_request(_: Request, error: RequestValidationError):

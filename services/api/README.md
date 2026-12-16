@@ -112,3 +112,41 @@ uv run --project services/api --locked python -m unittest discover -s services/a
 
 The incident fixture is synthetic and matches the briefing metrics. Set
 TRACKFLOW_OFFICIAL_FIXTURE to a local official fixture path for a comparison.
+
+## TrackFlow inventory
+
+In Supabase, select **Connect → Transaction pooler → URI** and add the
+connection string as `DATABASE_URL` in the ignored `services/api/.env`.
+Use the assigned development database and keep SSL enabled for the hosted
+connection. The API creates the `trackflow_inventory` PostgreSQL schema
+on startup. TinyDB continues to own accounts and the existing Supplier
+Directory. Without a configured URL, authenticated inventory requests return
+503 and the existing application remains available.
+
+The six `/inventory` routes require a valid bearer token. Use `/docs` to
+register and authorize a synthetic account, then apply the worksheet fixtures.
+
+~~~sh
+uv run --project services/api --locked python -m seed_inventory warehouse@example.com
+~~~
+
+Each SKU row belongs to one warehouse. The same SKU code can exist at both
+warehouses. The list returns one row and one stock count per warehouse SKU.
+The composite foreign key enforces matching warehouse and SKU on movements.
+Expected seed stock is 35 for the LA sneaker, 15 for its Zaragoza counterpart,
+7 for the LA earbuds, and 0 for the remaining three SKUs.
+
+Create a SKU with `POST /inventory/products`. Read live stock through
+`GET /inventory/products` or `GET /inventory/products/{id}`. Register a goods
+receipt or dispatch/loss with `POST /inventory/orders/inbound` or
+`POST /inventory/orders/outbound`. Dispatches require a tracking number.
+Losses use a null tracking number. Review the combined history at
+`GET /inventory/orders`. A stock exit exceeding the warehouse balance
+returns 400 with the available and requested quantities.
+
+Run the PostgreSQL integration suite against a fresh, disposable database.
+
+~~~sh
+TRACKFLOW_TEST_DATABASE_URL=postgresql://localhost/trackflow_test \
+  uv run --project services/api --locked python -m unittest discover -s services/api/tests -p test_inventory.py -v
+~~~

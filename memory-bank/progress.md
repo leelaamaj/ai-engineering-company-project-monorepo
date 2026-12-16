@@ -32,3 +32,7 @@ The original TrackFlow repository is the active coursework repository. Incident 
 2. Implement the shared inventory view, manual-review path for ambiguous email orders, and low-stock alerts in their respective product milestones.
 
 Update this file as work lands. Record what was verified and any open decisions that affect the next change.
+
+## Milestone 5 inventory API
+
+The Backoffice API exposes six authenticated inventory endpoints. Synthetic TrackFlow fixtures cover both warehouses and dispatch/loss rules. See the API README for Supabase setup and the opt-in PostgreSQL integration check.

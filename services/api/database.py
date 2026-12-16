@@ -3,10 +3,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 from threading import Lock
 
+from dotenv import dotenv_values
+from fastapi import HTTPException, Request
+from sqlalchemy.schema import CreateSchema
+from sqlmodel import Session, SQLModel, create_engine
 from tinydb import Query, TinyDB
 from tinydb.table import Document
 
-from models import Category, Country, Supplier, SupplierCreate
+from models import INVENTORY_SCHEMA, Category, Country, Supplier, SupplierCreate
 from seed_data import SUPPLIERS_SEED
 
 
@@ -94,3 +98,29 @@ class SupplierDirectory:
     @staticmethod
     def _response(row: Document) -> Supplier:
         return Supplier(id=row.doc_id, **row)
+
+
+def inventory_engine():
+    """Load the inventory URL separately from the existing TinyDB settings."""
+    settings = dotenv_values(Path(__file__).with_name(".env"))
+    url = os.environ.get("DATABASE_URL") or settings.get("DATABASE_URL")
+    if not url:
+        return None
+    scheme, separator, address = url.partition("://")
+    if not separator or scheme not in {"postgres", "postgresql", "postgresql+psycopg2"}:
+        raise RuntimeError("DATABASE_URL must be a PostgreSQL connection URI.")
+    return create_engine("postgresql+psycopg2://" + address, pool_pre_ping=True, hide_parameters=True)
+
+
+def create_inventory_schema(engine):
+    with engine.begin() as connection:
+        connection.execute(CreateSchema(INVENTORY_SCHEMA, if_not_exists=True))
+        SQLModel.metadata.create_all(connection)
+
+
+def get_db(request: Request):
+    engine = request.app.state.inventory_engine
+    if engine is None:
+        raise HTTPException(503, "Inventory storage is unavailable. Configure DATABASE_URL on the API server.")
+    with Session(engine) as session:
+        yield session
