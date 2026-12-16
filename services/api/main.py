@@ -1,7 +1,9 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
+from urllib.parse import urlsplit
 
-from fastapi import FastAPI, Request
+from dotenv import dotenv_values
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -16,6 +18,13 @@ from security import AuthSettings
 
 
 BACKOFFICE = Path(__file__).resolve().parents[2] / "uis" / "backoffice"
+
+
+class BackofficeFiles(StaticFiles):
+    async def get_response(self, path, scope):
+        if any(part.startswith(".") for part in Path(path).parts):
+            raise HTTPException(404)
+        return await super().get_response(path, scope)
 
 
 def create_app(path: Path | None = None, *, auth_settings: AuthSettings | None = None) -> FastAPI:
@@ -66,7 +75,20 @@ def create_app(path: Path | None = None, *, auth_settings: AuthSettings | None =
     def home():
         return RedirectResponse("/backoffice/")
 
-    app.mount("/backoffice", StaticFiles(directory=BACKOFFICE, html=True), name="backoffice")
+    @app.get("/backoffice/inventory-config", include_in_schema=False)
+    def inventory_config():
+        settings = dotenv_values(BACKOFFICE / ".env.local")
+        origin = settings.get("NEXT_PUBLIC_INVENTORY_API_URL") or ""
+        parts = urlsplit(origin)
+        if origin and (
+            parts.scheme not in {"https", "http"} or not parts.hostname or parts.username is not None
+            or parts.path not in {"", "/"} or parts.query or parts.fragment
+            or (parts.scheme == "http" and parts.hostname not in {"localhost", "127.0.0.1", "::1"})
+        ):
+            raise HTTPException(500, "Invalid inventory API origin.")
+        return JSONResponse({"base_url": origin}, headers={"Cache-Control": "no-store"})
+
+    app.mount("/backoffice", BackofficeFiles(directory=BACKOFFICE, html=True), name="backoffice")
     return app
 
 

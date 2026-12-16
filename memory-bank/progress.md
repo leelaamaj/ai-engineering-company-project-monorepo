@@ -36,3 +36,10 @@ Update this file as work lands. Record what was verified and any open decisions 
 ## Milestone 5 inventory API
 
 The Backoffice API exposes six authenticated inventory endpoints. Synthetic TrackFlow fixtures cover both warehouses and dispatch/loss rules. See the API README for Supabase setup and the opt-in PostgreSQL integration check.
+
+## Milestone 5 inventory Backoffice
+
+The existing Backoffice now includes protected warehouse SKU, stock entry,
+stock exit, and movement history views. Inventory requests use the API's
+existing TinyDB-backed JWT session. The stock exit form checks live stock
+for the selected warehouse and displays a readable API rejection inline.

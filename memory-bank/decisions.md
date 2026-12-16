@@ -10,3 +10,5 @@ uses bearer tokens for identity. The existing incident cookie only selects a
 report within that authenticated user's browser session.
 
 - Milestone 5 keeps TinyDB authentication and uses SQLModel with PostgreSQL in the dedicated `trackflow_inventory` schema. The API projects stock per SKU and warehouse from entries and exits and acquires a PostgreSQL row lock before a movement can modify that balance.
+
+- Milestone 5 inventory pages follow the established static Backoffice architecture and share the current TrackFlow bearer-token storage key. FastAPI serves the four pages and their API on the same origin by default.

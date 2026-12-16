@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stock movement history | TrackFlow Backoffice</title>
+  <link rel="stylesheet" href="/backoffice/styles.css">
+  <link rel="stylesheet" href="/backoffice/inventory/inventory.css">
+  <script type="module" src="/backoffice/inventory/page.js"></script>
+</head>
+<body data-page="history">
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="/backoffice/"><span class="brand-mark" aria-hidden="true">TF</span> TrackFlow <span class="brand-area">Backoffice</span></a>
+      <nav aria-label="Inventory">
+        <a href="/backoffice/inventory/products/">Warehouse SKUs</a>
+        <a href="/backoffice/inventory/orders/inbound/">Stock entry</a>
+        <a href="/backoffice/inventory/orders/outbound/">Stock exit</a>
+        <a href="/backoffice/inventory/orders/" aria-current="page">Movement history</a>
+      </nav>
+      <button type="button" id="sign-out" hidden>Sign out</button>
+    </div>
+  </header>
+  <main class="shell main">
+    <div class="page-heading"><h1>Stock movement history</h1></div>
+    <p id="status" role="status" class="muted inventory-status">Checking your session…</p>
+    <p id="error" class="error field-error" role="alert" hidden></p>
+    <div id="inventory-content" hidden>
+
+      <div class="panel table-scroll" tabindex="0" role="region" aria-label="Stock movement history table">
+        <table>
+          <thead><tr><th scope="col">SKU</th><th scope="col">Movement</th><th scope="col">Warehouse</th><th scope="col">Quantity</th><th scope="col">Recorded</th><th scope="col">Created by (UUID)</th><th scope="col">Reference</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

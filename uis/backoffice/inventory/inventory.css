@@ -1,0 +1,19 @@
+.inventory-status { margin-bottom: 12px; }
+.inventory-form { display: grid; gap: 12px; max-width: 560px; padding: 24px; }
+.inventory-form > button { justify-self: start; margin-top: 8px; }
+.inventory-form .muted:empty { display: none; }
+.inventory-form button:disabled { cursor: default; }
+.available { color: var(--dark); background: #eef5f1; padding: 8px 12px; border-radius: 7px; }
+.field-error { max-width: 560px; padding: 9px 12px; border-radius: 7px; margin-bottom: 10px; }
+.stock-indicator { display: inline-block; white-space: nowrap; }
+.stock-indicator[data-level="empty"] { color: #921b30; background: #fce8ed; }
+.stock-indicator[data-level="low"], .movement-outbound { color: #813814; background: #fff0dd; }
+.inventory-actions { white-space: nowrap; }
+.inventory-actions a { display: inline-block; margin-right: .8em; color: var(--green); }
+.sku-name { display: block; min-width: 11em; }
+.inventory-uuid { font: .82rem ui-monospace, monospace; }
+table time { white-space: nowrap; }
+@media (max-width: 600px) {
+  .inventory-form { padding: 16px; }
+  .topbar-inner { padding-block: 12px; }
+}

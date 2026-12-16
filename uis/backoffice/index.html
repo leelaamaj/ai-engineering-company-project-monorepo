@@ -15,11 +15,17 @@
       <nav aria-label="Backoffice menu">
         <a href="./incidents/">Incident Analysis</a>
         <a href="./suppliers/">Supplier Directory</a>
+        <a href="./inventory/products/">Inventory</a>
       </nav>
     </div>
   </header>
   <main class="shell main">
     <h1>Backoffice</h1>
+    <section class="panel home-card" aria-labelledby="inventory-title">
+      <h2 id="inventory-title">Warehouse Inventory</h2>
+      <p>Check SKU stock by warehouse, record entries and exits, and review stock movements.</p>
+      <a class="button primary" href="./inventory/products/">Open inventory</a>
+    </section>
     <section class="panel home-card" aria-labelledby="incidents-title">
       <h2 id="incidents-title">Incident Analysis</h2>
       <p>Upload a TrackFlow incidents CSV and download the aggregate results.</p>

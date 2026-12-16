@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register a stock exit | TrackFlow Backoffice</title>
+  <link rel="stylesheet" href="/backoffice/styles.css">
+  <link rel="stylesheet" href="/backoffice/inventory/inventory.css">
+  <script type="module" src="/backoffice/inventory/page.js"></script>
+</head>
+<body data-page="outbound">
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="/backoffice/"><span class="brand-mark" aria-hidden="true">TF</span> TrackFlow <span class="brand-area">Backoffice</span></a>
+      <nav aria-label="Inventory">
+        <a href="/backoffice/inventory/products/">Warehouse SKUs</a>
+        <a href="/backoffice/inventory/orders/inbound/">Stock entry</a>
+        <a href="/backoffice/inventory/orders/outbound/" aria-current="page">Stock exit</a>
+        <a href="/backoffice/inventory/orders/">Movement history</a>
+      </nav>
+      <button type="button" id="sign-out" hidden>Sign out</button>
+    </div>
+  </header>
+  <main class="shell main">
+    <div class="page-heading"><h1>Register a stock exit</h1></div>
+    <p id="status" role="status" class="muted inventory-status">Checking your session…</p>
+    <p id="error" class="error field-error" role="alert" hidden></p>
+    <div id="inventory-content" hidden>
+
+      <form class="panel inventory-form" hidden>
+        <label for="sku">SKU</label>
+        <select id="sku" required><option value="">Choose a SKU</option></select>
+        <p id="warehouse" class="muted" aria-live="polite"></p>
+        <p id="available" class="available" role="status">Choose a SKU to check available stock.</p>
+        <label for="quantity">Units leaving stock</label>
+        <input id="quantity" type="number" min="1" max="2147483647" step="1" required disabled aria-describedby="available quantity-error">
+        <p id="quantity-error" class="error field-error" role="alert" hidden></p>
+        <label for="exit-type">Exit type</label>
+        <select id="exit-type" required>
+          <option value="dispatch">Dispatch</option><option value="loss">Loss</option>
+        </select>
+        <div id="tracking-field">
+          <label for="tracking">Carrier tracking number</label>
+          <input id="tracking" maxlength="200" required>
+        </div>
+        <button class="primary" type="submit" disabled>Record stock exit</button>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

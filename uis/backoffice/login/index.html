@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in | TrackFlow Backoffice</title>
+  <link rel="stylesheet" href="/backoffice/styles.css">
+  <link rel="stylesheet" href="/backoffice/inventory/inventory.css">
+  <script type="module" src="/backoffice/login/login.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="/backoffice/"><span class="brand-mark" aria-hidden="true">TF</span> TrackFlow <span class="brand-area">Backoffice</span></a>
+    </div>
+  </header>
+  <main class="shell main">
+    <div class="page-heading"><h1>Sign in to TrackFlow</h1></div>
+    <p id="error" role="alert" class="error field-error" hidden></p>
+    <form class="panel inventory-form" method="post">
+      <label for="email">Work email</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button class="primary" type="submit">Sign in</button>
+    </form>
+  </main>
+</body>
+</html>
