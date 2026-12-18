@@ -88,3 +88,5 @@ The first eight rows cover all **19 required functions**. The final row adds thr
 ## Demo and delivery
 
 See [Operations Lab](../../uis/operations-demo/README.md) for the manual browser checklist. The implementation branch is `feature/domain-models`, targeting `main` in the existing fork. The PR includes functionality, implementation challenges, verification, and screenshots. Course submission and merging remain separate steps; merge after instructor approval.
+
+The Python `incident_validation.py` module holds the incident CSV rules and the normalized manager's fields and lifecycle constants. The analyzer continues to expose its existing public imports. The seed script and API models use the shared validation module.

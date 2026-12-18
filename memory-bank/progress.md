@@ -32,3 +32,9 @@ The original TrackFlow repository is the active coursework repository. Incident 
 2. Implement the shared inventory view, manual-review path for ambiguous email orders, and low-stock alerts in their respective product milestones.
 
 Update this file as work lands. Record what was verified and any open decisions that affect the next change.
+
+## Centralized Incident Manager milestone
+
+- Integrated an authenticated Backoffice manager with registration, filters, status updates and summary metrics. Historical seed reuses the shared CSV validator and maps the 95 accepted records to the briefing's status, category, origin and office values. Invalid rows are reported by line and rule; deterministic historical UUIDs make repeated runs idempotent.
+- The Python analyzer, management API, supplier and authentication suites passed 22 tests. See the [API setup](../services/api/README.md) for the single-worker seed workflow.
+- Playwright browser checks and the existing 46 frontend tests, typecheck and build passed. The [verification report](../output/playwright/incident-manager-verification.md) includes all three rubric screenshots and exact metrics.
