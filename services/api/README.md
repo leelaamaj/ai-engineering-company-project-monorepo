@@ -112,3 +112,25 @@ uv run --project services/api --locked python -m unittest discover -s services/a
 
 The incident fixture is synthetic and matches the briefing metrics. Set
 TRACKFLOW_OFFICIAL_FIXTURE to a local official fixture path for a comparison.
+
+## Centralized Incident Manager
+
+From the monorepo root, stop the API worker before seeding historical incidents.
+
+```sh
+uv run --project services/api --locked python scripts/seed_incidents.py
+```
+
+The script defaults to the existing synthetic TrackFlow CSV and `services/api/.data/incidents.json`. Set `INCIDENT_DB_PATH` or pass `--database` to isolate the seed. A second run reports 95 existing incidents and five invalid records. The manager uses generated UUIDs, UTC timestamps and the exact [TrackFlow manager briefing](https://github.com/4GeeksAcademy/ai-engineering-syllabus/blob/main/content/contexts/centralized-incident-manager/trackflow-BRIEFING.en.md) mappings. Seed before starting the single API worker; TinyDB is not a multi-process store.
+
+All manager endpoints require an active bearer token.
+
+| Method | Path | Behavior |
+| --- | --- | --- |
+| POST | `/api/incidents` | Create (201); validate field values (400) |
+| GET | `/api/incidents` | List; optional status, origin, branch and category filters |
+| GET | `/api/incidents/{id}` | Detail (404 when absent) |
+| PATCH | `/api/incidents/{id}/status` | Enforce allowed lifecycle transitions (400 for invalid transitions) |
+| GET | `/api/incidents/summary` | `total`, `by_status`, `by_category`, `by_origin`, `by_branch` including zero counts |
+
+The management UI is at `/backoffice/incident-manager/`. Sign in with an existing synthetic account (register it at `POST /users` via Swagger if needed). Select English or Spanish in the header. Existing analyzer routes remain available for historical analysis.

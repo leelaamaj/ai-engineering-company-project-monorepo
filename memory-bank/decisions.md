@@ -8,3 +8,5 @@ together. JWT subjects use stable account UUIDs. Supplier access requires an
 active account and the incident export also checks report ownership. The API
 uses bearer tokens for identity. The existing incident cookie only selects a
 report within that authenticated user's browser session.
+
+- Centralized Incident Manager extends the existing FastAPI/TinyDB Backoffice. A separate incident JSON file follows the supplier/account isolation pattern; run the historical seed with the API worker stopped. The source CSV ID is used to derive a stable UUID and is not saved as an incident field. Preserve the historical analyzer contract and authentication policy.

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TrackFlow | Incident Manager</title><link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="./style.css"></head>
+<body>
+<header class="topbar"><div class="shell topbar-inner"><a class="brand" href="/backoffice/"><span class="brand-mark">TF</span> TrackFlow <span class="brand-area">Backoffice</span></a><nav aria-label="Backoffice menu"><a href="../" data-text="home">Home</a><a href="./" aria-current="page" data-text="manager">Incident Manager</a></nav><button id="language" type="button" lang="es">Español</button><button id="logout" type="button" data-text="logout" hidden>Sign out</button></div></header>
+<main class="shell main">
+  <div class="page-heading"><div><h1 data-text="manager">Incident Manager</h1><p data-text="intro">Register, track and resolve operational incidents across TrackFlow.</p></div></div>
+  <section class="panel section" id="signin"><h2 data-text="signin">Sign in</h2><form id="login-form"><label data-text="email" for="email">Email</label><input id="email" name="username" type="email" required autocomplete="username"><label data-text="password" for="password">Password</label><input id="password" name="password" type="password" required autocomplete="current-password"><button class="primary" data-text="signin">Sign in</button><p role="alert" id="login-error"></p></form></section>
+  <div id="workspace" hidden>
+    <nav class="section-tabs" aria-label="Incident manager"><a href="#registration" data-text="register">Register incident</a><a href="#listing" data-text="listing">Incident list</a><a href="#summary" data-text="summary">Summary</a></nav>
+    <section class="panel section" id="registration"><h2 data-text="register">Register incident</h2><p class="muted" data-text="required">All fields are required. ID and timestamps are assigned automatically.</p>
+      <form id="incident-form" novalidate>
+        <div class="form-grid"><div><label for="title" data-text="title">Title</label><input id="title" name="title" maxlength="120" required aria-describedby="title-error"><p class="field-error" id="title-error"></p></div><div><label for="category" data-text="category">Category</label><select id="category" name="category" required aria-describedby="category-error"></select><p class="field-error" id="category-error"></p></div>
+        <div class="wide"><label for="description" data-text="description">Description</label><textarea id="description" name="description" rows="3" required aria-describedby="description-error"></textarea><p class="field-error" id="description-error"></p></div>
+        <div><label for="origin" data-text="origin">Origin</label><select id="origin" name="origin" required aria-describedby="origin-error"></select><p class="field-error" id="origin-error"></p></div>
+        <div id="branch-wrap"><label for="branch" data-text="branch">Branch</label><select id="branch" name="branch" required aria-describedby="branch-error"></select><p class="field-error" id="branch-error"></p></div>
+        <div><label for="status" data-text="status">Status</label><select id="status" name="status" required aria-describedby="status-error"></select><p class="field-error" id="status-error"></p></div></div>
+        <button id="submit" class="primary" data-text="create">Create incident</button><p id="form-message" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+    <section class="panel section" id="listing"><h2 data-text="listing">Incident list</h2><div class="filters" id="filters"><div><label for="filter-status" data-text="status">Status</label><select id="filter-status"></select></div><div><label for="filter-origin" data-text="origin">Origin</label><select id="filter-origin"></select></div><div><label for="filter-branch" data-text="branch">Branch</label><select id="filter-branch"></select></div><div><label for="filter-category" data-text="category">Category</label><select id="filter-category"></select></div></div>
+      <p id="list-message" role="status" aria-live="polite"></p><button id="retry-list" type="button" data-text="retry" hidden>Retry</button><div class="table-scroll"><table id="incident-table" hidden><thead><tr><th data-text="title">Title</th><th data-text="branch">Branch</th><th data-text="category">Category</th><th data-text="origin">Origin</th><th data-text="status">Status</th><th data-text="created">Created</th><th data-text="updated">Updated</th></tr></thead><tbody id="incident-rows"></tbody></table></div>
+    </section>
+    <section class="panel section" id="summary"><h2 data-text="summary">Summary</h2><p id="summary-message" role="status" aria-live="polite"></p><button id="retry-summary" type="button" data-text="retry" hidden>Retry</button><div id="metrics" class="metric-grid"></div></section>
+  </div>
+</main><script type="module" src="./app.js"></script></body></html>
