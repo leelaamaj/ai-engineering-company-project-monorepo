@@ -90,7 +90,7 @@ This monorepo develops **TrackFlow** across many milestones and projects. Each t
 - The public website is implemented in `uis/website/`: English and Spanish landing pages, a validated business inquiry form, and local Lighthouse evidence. The broader applications and automations described above remain planned.
 - Run the website from this repository root with `npx http-server uis/website -p 3000 -a 0.0.0.0`. Open port 3000. See [website instructions](./uis/website/README.md) for build, test, and Codespaces review steps.
 - Milestone 2 utilities live in `packages/shared` (`@repo/shared-types`), with an interactive Operations Lab in `uis/operations-demo`. From the root, run `npm ci`, `npm run typecheck`, `npm test`, and `npm run dev`. See [the milestone guide](packages/shared/README.md) for the function checklist and edge-case conventions.
-- There is no root `AGENTS.md` or `docker-compose.yml` yet. Component-specific setup and checks should be documented as implementation is added.
+- See `AGENTS.md` and the local Docker instructions below. Component-specific setup and checks should be documented as implementation is added.
 
 ---
 
@@ -106,7 +106,7 @@ Read the linked `README.md` inside each folder before you start coding there.
 | [`company-choice.md`](./company-choice.md) | Reasons for choosing TrackFlow, department interests, and proposed automation and agent |
 | `README.md` | TrackFlow company brief, project focus, current status, and repository guide |
 | [`README.es.md`](./README.es.md) | Original Spanish repository-structure guide |
-| `docker-compose.yml` (planned, not present) | If added, keep local development orchestration at the root to connect services and databases |
+| `docker-compose.yml` | Runs the two development services |
 
 ### `uis/` — user interfaces
 
@@ -246,7 +246,7 @@ Read the linked `README.md` inside each folder before you start coding there.
 
 - Dockerfiles, Terraform, K8s manifests, Nginx configs, CI/CD pipelines
 
-**If added, keep at repo root:** `docker-compose.yml` to orchestrate local development for `services/`, databases, and other containers from one place.
+**At the repository root:** `docker-compose.yml` to orchestrate local development for `services/`, databases, and other containers from one place.
 
 → See [`infra/README.md`](./infra/README.md)
 
@@ -346,3 +346,47 @@ The original repository template was built as part of the 4Geeks Academy AI Engi
 You can find other templates and resources like this at the [4Geeks Academy GitHub page](https://github.com/4geeksacademy).
 
 _This project is based on the 4Geeks Academy template for the AI Engineering track. For exclusive use in the programme._
+
+## Local development with Docker Compose
+
+Install Docker with Compose v2 or newer. For a fresh checkout, generate a private
+root environment file once. Keep any existing file and compare its keys with
+`.env.example`. Use synthetic data only.
+
+```sh
+(umask 077; test -e .env || sed "s/^JWT_SECRET_KEY=$/JWT_SECRET_KEY=$(openssl rand -hex 32)/" .env.example > .env)
+docker compose up
+```
+
+Open the [website](http://127.0.0.1:3000), [backoffice](http://127.0.0.1:3001/backoffice/)
+and [API docs](http://127.0.0.1:8000/docs). The UI image installs the shared
+`uis/dev` Next.js runtime separately for each app. Each development server
+serves its original HTML and assets from a read-only mount and refreshes
+pages when those files change. Add new public assets to the route allowlist.
+Relative API requests go through Next.js to `http://backend:8000` on the
+`trackflow-development` network. Only FastAPI receives the signing key.
+
+Uvicorn watches the API and shared Python packages. The named volume keeps
+development accounts and suppliers across restarts. Run `docker compose ps`
+to inspect both services and `docker compose down` to stop them. Rebuild with
+`docker compose up --build` after changing dependencies or image configuration.
+
+## Production on a small VPS
+
+Use `docker compose -f compose.production.yml up -d --build --wait` from a
+dedicated checkout with a separate, private root `.env`. Generate it on the
+host using the command above. Never transfer development credentials.
+Use the same project name on updates to retain the TinyDB volume.
+
+The production UI uses Nginx to serve both existing static sites without
+development watchers. FastAPI runs one Uvicorn process without reload.
+The public listener on port 80 serves the website and proxies only
+`/health` to FastAPI. HTTP has no transport encryption. Use synthetic data
+only and add TLS before collecting any real information.
+
+The admin site and API bind to server loopback. From your computer run
+`ssh -N -L 13001:127.0.0.1:3001 -L 18000:127.0.0.1:8000 USER@HOST`
+with your SSH account. Visit http://127.0.0.1:13001/backoffice/ and
+http://127.0.0.1:18000/docs while connected. Check both containers with
+`docker compose -f compose.production.yml ps` and verify
+`curl -fsS http://127.0.0.1/health` on the host.

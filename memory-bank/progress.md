@@ -32,3 +32,20 @@ The original TrackFlow repository is the active coursework repository. Incident 
 2. Implement the shared inventory view, manual-review path for ambiguous email orders, and low-stock alerts in their respective product milestones.
 
 Update this file as work lands. Record what was verified and any open decisions that affect the next change.
+
+## infra-40 local containerization
+
+The two original HTML sites run through separate Next.js development servers
+in one UI container. FastAPI uses the shared incident package and an isolated
+data volume. Compose startup, both browser reloads, Uvicorn reload, proxy
+authentication, TypeScript checks and 12 API tests passed locally. The first
+10 of 20 portal items persisted. SSH access remains unverified. Stop before VPS deployment.
+
+## infra-40 production follow-up
+
+SSH access verified. Production uses Nginx for both static sites and a single
+Uvicorn process on a memory-constrained VPS. Public HTTP returned the exact
+website HTML and a successful proxied health response. Admin and API routes
+passed over server loopback. A Chrome automation client blocked the external
+HTTP navigation. Local Chrome pages, TypeScript and 12 API tests passed.
+Screenshots under docs/containerization show the captured Compose output.

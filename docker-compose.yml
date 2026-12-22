@@ -1,0 +1,37 @@
+services:
+  ui:
+    build: ./uis
+    init: true
+    environment:
+      API_URL: ${API_URL:?Set API_URL in .env}
+      NEXT_TELEMETRY_DISABLED: ${NEXT_TELEMETRY_DISABLED}
+    ports:
+      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - ./uis/website:/uis/website/source:ro
+      - ./uis/backoffice:/uis/backoffice/source:ro
+      - ./uis/dev/app:/uis/website/app:ro
+      - ./uis/dev/app:/uis/backoffice/app:ro
+    networks: [trackflow]
+  backend:
+    build: ./services
+    environment:
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Generate a local signing key in .env}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES}
+      PYTHONPATH: ${PYTHONPATH}
+      AUTH_DB_PATH: ${AUTH_DB_PATH}
+      SUPPLIER_DB_PATH: ${SUPPLIER_DB_PATH}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./services/api:/workspace/services/api:ro
+      - ./packages:/workspace/packages:ro
+      - ./uis/backoffice:/workspace/uis/backoffice:ro
+      - api-data:/data
+    networks: [trackflow]
+networks:
+  trackflow:
+    name: trackflow-development
+volumes:
+  api-data:
