@@ -36,6 +36,11 @@ def create_app(path: Path | None = None, *, auth_settings: AuthSettings | None =
         description="Analyze incident CSV files and manage procurement suppliers.",
         lifespan=lifespan,
     )
+    @app.get("/health", include_in_schema=False)
+    def health():
+        return {"status": "ok"}
+
+
     app.include_router(auth)
     app.include_router(users)
     app.include_router(profiles)

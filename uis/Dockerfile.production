@@ -1,0 +1,7 @@
+FROM nginx:stable-alpine
+COPY production.conf.template /etc/nginx/templates/default.conf.template
+COPY website/index.html website/application.html website/favicon.svg website/styles.css website/i18n.js website/validation.js /srv/site/
+COPY backoffice/index.html backoffice/styles.css /srv/admin/backoffice/
+COPY backoffice/incidents/ /srv/admin/backoffice/incidents/
+COPY backoffice/suppliers/ /srv/admin/backoffice/suppliers/
+EXPOSE 3000 3001

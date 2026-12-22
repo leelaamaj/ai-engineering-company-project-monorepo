@@ -1,0 +1,13 @@
+{
+  "name": "trackflow-dev-server",
+  "private": true,
+  "scripts": { "dev": "next dev --webpack" },
+  "dependencies": {
+    "next": "16",
+    "react": "19",
+    "react-dom": "19",
+    "typescript": "5",
+    "@types/node": "22",
+    "@types/react": "19"
+  }
+}

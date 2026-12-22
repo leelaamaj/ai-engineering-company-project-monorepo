@@ -2,3 +2,8 @@ fastapi==0.165.0
 uvicorn==0.55.0
 python-multipart==0.0.34
 tinydb==4.9.0
+email-validator>=2.4.0
+libpass[bcrypt]==1.9.3
+pydantic>=2.10,<3
+python-dotenv>=1.2.4
+python-jose[cryptography]>=3.5.0
