@@ -43,3 +43,5 @@ Both supplier dialogs now mount the same rate field. Browser checks passed for 1
 Restored the TrackFlow icon on Supplier Directory. Lighthouse Best Practices reached 100. Investigate table movement during fetch.
 
 Reserved space for directory filters and scrollbar. Smoke checks passed and measured CLS returned to 0.0026.
+
+Directory description verified by Lighthouse SEO 100. Both dialog checks still pass.
