@@ -45,3 +45,5 @@ Restored the TrackFlow icon on Supplier Directory. Lighthouse Best Practices rea
 Reserved space for directory filters and scrollbar. Smoke checks passed and measured CLS returned to 0.0026.
 
 Directory description verified by Lighthouse SEO 100. Both dialog checks still pass.
+
+See [audit](../AUDIT.md) and [results](../REPORT.md) for six matched views. Ready for branch submission and instructor review.
