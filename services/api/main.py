@@ -5,6 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
+from fastapi.middleware.gzip import GZipMiddleware
 
 from accounts import Accounts
 from database import SupplierDirectory, database_path
@@ -55,7 +56,8 @@ def create_app(path: Path | None = None, *, auth_settings: AuthSettings | None =
     def home():
         return RedirectResponse("/backoffice/")
 
-    app.mount("/backoffice", StaticFiles(directory=BACKOFFICE, html=True), name="backoffice")
+    static_ui = GZipMiddleware(StaticFiles(directory=BACKOFFICE, html=True), minimum_size=1000)
+    app.mount("/backoffice", static_ui, name="backoffice")
     return app
 
 
