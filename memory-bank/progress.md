@@ -41,3 +41,5 @@ Backoffice static gzip passed API and supplier smoke checks. Keep API payloads o
 Both supplier dialogs now mount the same rate field. Browser checks passed for 15 records, filtering, cancel and positive decimal validation.
 
 Restored the TrackFlow icon on Supplier Directory. Lighthouse Best Practices reached 100. Investigate table movement during fetch.
+
+Reserved space for directory filters and scrollbar. Smoke checks passed and measured CLS returned to 0.0026.
