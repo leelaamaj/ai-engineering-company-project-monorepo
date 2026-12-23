@@ -39,3 +39,5 @@ Production Brotli build passed. Website tests passed 20/20. Matched slow mobile 
 Backoffice static gzip passed API and supplier smoke checks. Keep API payloads outside the compression middleware.
 
 Both supplier dialogs now mount the same rate field. Browser checks passed for 15 records, filtering, cancel and positive decimal validation.
+
+Restored the TrackFlow icon on Supplier Directory. Lighthouse Best Practices reached 100. Investigate table movement during fetch.
