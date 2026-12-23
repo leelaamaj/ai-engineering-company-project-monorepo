@@ -202,12 +202,19 @@ createForm.elements.name.addEventListener("input", (event) => {
   const input = event.target;
   input.setCustomValidity(input.value && !input.value.trim() ? "Enter a supplier name." : "");
 });
-for (const form of [createForm, rateForm]) {
-  form.elements.rate_per_shipment.addEventListener("input", (event) => {
-    const input = event.target;
+function mountRateField(form, autofocus = false) {
+  const field = document.querySelector("#rate-field").content.cloneNode(true);
+  const input = field.querySelector("input");
+  input.autofocus = autofocus;
+  input.addEventListener("input", () => {
     input.setCustomValidity(input.value && input.valueAsNumber <= 0 ? "Enter a positive rate." : "");
   });
+  form.querySelector("[data-rate-field]").replaceWith(field);
 }
+
+mountRateField(createForm);
+mountRateField(rateForm, true);
+
 for (const dialog of [createDialog, rateDialog]) {
   dialog.querySelector("[data-close]").addEventListener("click", () => dialog.close());
   dialog.addEventListener("cancel", (event) => {

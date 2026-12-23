@@ -37,3 +37,5 @@ Update this file as work lands. Record what was verified and any open decisions 
 Production Brotli build passed. Website tests passed 20/20. Matched slow mobile home improved from 87 to 96. Backoffice checks follow.
 
 Backoffice static gzip passed API and supplier smoke checks. Keep API payloads outside the compression middleware.
+
+Both supplier dialogs now mount the same rate field. Browser checks passed for 15 records, filtering, cancel and positive decimal validation.

@@ -58,6 +58,12 @@
     </section>
   </main>
 
+  <template id="rate-field">
+    <label>Rate per shipment
+      <input type="number" step="any" name="rate_per_shipment" required>
+    </label>
+  </template>
+
   <dialog id="create-dialog" aria-labelledby="create-title">
     <form id="create-form">
       <h2 id="create-title">Register supplier</h2>
@@ -71,7 +77,7 @@
         </label>
         <label>Currency <input name="currency" readonly placeholder="Set by country"></label>
         <fieldset id="create-categories" class="wide"><legend>Categories <small>(select at least one)</small></legend></fieldset>
-        <label>Rate per shipment <input type="number" step="any" name="rate_per_shipment" required></label>
+        <div data-rate-field></div>
         <label>Status
           <select name="status" required><option value="active">Active</option><option value="suspended">Suspended</option></select>
         </label>
@@ -90,9 +96,7 @@
       <h2 id="rate-title">Edit rate</h2>
       <p id="rate-supplier" class="muted"></p>
       <p id="rate-error" class="form-error error" role="alert" hidden></p>
-      <label>Rate per shipment
-        <input type="number" step="any" name="rate_per_shipment" required autofocus>
-      </label>
+      <div data-rate-field></div>
       <div class="form-actions">
         <button type="button" data-close>Cancel</button><button class="primary" type="submit">Save rate</button>
       </div>
