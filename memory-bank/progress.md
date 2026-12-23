@@ -32,3 +32,6 @@ The original TrackFlow repository is the active coursework repository. Incident 
 2. Implement the shared inventory view, manual-review path for ambiguous email orders, and low-stock alerts in their respective product milestones.
 
 Update this file as work lands. Record what was verified and any open decisions that affect the next change.
+
+## Frontend performance audit
+Production Brotli build passed. Website tests passed 20/20. Matched slow mobile home improved from 87 to 96. Backoffice checks follow.

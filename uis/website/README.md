@@ -10,7 +10,7 @@ npx http-server uis/website -p 3000 -a 0.0.0.0
 
 Open `http://localhost:3000`. In Codespaces, open the forwarded port 3000. The compiled `styles.css` is included, so previewing the website needs no build step.
 
-To rebuild styles, run tests, or repeat the mobile audit:
+For production, run `npm ci`, `npm run build`, then `npm start` in `uis/website`. Rebuild after edits so the Brotli copies match their sources. The plain static preview above skips compression.
 
 ```sh
 cd uis/website
